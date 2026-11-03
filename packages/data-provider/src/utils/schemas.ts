@@ -458,6 +458,29 @@ export const submissionFileDeleteRequestSchema: RequestValidation<
 	}),
 };
 
+export interface SubmissionFileDownloadParams extends ParamsDictionary {
+	submissionId: string;
+}
+
+export interface SubmissionFileDownloadQueryParams extends ParsedQs {
+	fileId: string;
+	fileType?: string;
+}
+
+export const submissionFileDownloadRequestSchema: RequestValidation<
+	object,
+	SubmissionFileDownloadQueryParams,
+	SubmissionFileDownloadParams
+> = {
+	query: zod.object({
+		fileId: positiveInteger,
+		fileType: SUPPORTED_FILE_EXTENSIONS.default('csv'),
+	}),
+	pathParams: zod.object({
+		submissionId: submissionIdSchema,
+	}),
+};
+
 const uploadSubmissionQueryParams = zod.object({
 	entityName: entityNameSchema,
 	organization: organizationSchema,
