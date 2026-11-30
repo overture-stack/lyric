@@ -1,7 +1,7 @@
 import { TransactionRollbackError } from 'drizzle-orm';
 import * as _ from 'lodash-es';
 
-import type { Dictionary as SchemasDictionary } from '@overture-stack/lectern-client';
+import type { DataRecord, Dictionary as SchemasDictionary } from '@overture-stack/lectern-client';
 import type { SubmissionDeleteData } from '@overture-stack/lyric-data-model/models';
 import { SQON } from '@overture-stack/sqon-builder';
 
@@ -300,7 +300,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 		categoryId: number;
 		entityName: string;
 		organization: string;
-		records: Record<string, unknown>[];
+		records: DataRecord[];
 	}): Promise<string | undefined> => {
 		const linesWithoutSystemId: number[] = [];
 		const systemIdCounts = new Map<string, number>();
@@ -358,7 +358,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 		categoryId: number;
 		entityName: string;
 		organization: string;
-		records: Record<string, unknown>[];
+		records: DataRecord[];
 		username: string;
 	}): Promise<{
 		description?: string;

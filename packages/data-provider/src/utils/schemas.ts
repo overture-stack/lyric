@@ -479,15 +479,26 @@ export const filenameEntityPair = zod.object({
 
 export type FilenameEntityPair = zod.infer<typeof filenameEntityPair>;
 
-const dataRecordValueSchema = zod.union([
-	zod.string(),
-	zod.number(),
-	zod.boolean(),
-	zod.array(zod.string()),
-	zod.array(zod.number()),
-	zod.array(zod.boolean()),
-	zod.undefined(),
-]);
+// A JSON `null` means the field has no value, so it becomes `undefined`. Arrays must hold a single value type and
+// cannot contain `null`, since a record has no way to store an array with missing elements.
+const dataRecordValueSchema = zod.union(
+	[
+		zod.string(),
+		zod.number(),
+		zod.boolean(),
+		zod.array(zod.string()),
+		zod.array(zod.number()),
+		zod.array(zod.boolean()),
+		zod.null().transform(() => undefined),
+		zod.undefined(),
+	],
+	{
+		errorMap: () => ({
+			message:
+				'not a valid value. Use a string, number, boolean or null, or an array of only strings, only numbers or only booleans with no null elements',
+		}),
+	},
+);
 
 const dataRecordSchema = zod.record(dataRecordValueSchema);
 
@@ -558,13 +569,12 @@ export interface DataEditRequestSchemaQueryParams extends ParsedQs {
 	organization: string;
 }
 
-// TODO: Need type validation for the edit request schema
 export const editSingleEntityRequestSchema: RequestValidation<
-	Array<Record<string, unknown>>,
+	Array<DataRecord>,
 	UploadSubmissionQueryParams,
 	CategoryPathParams
 > = {
-	body: zod.record(zod.unknown()).array(),
+	body: dataRecordSchema.array(),
 	query: uploadSubmissionQueryParams,
 	pathParams: categoryPathParamsSchema,
 };
