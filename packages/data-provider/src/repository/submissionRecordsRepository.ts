@@ -254,7 +254,8 @@ const submissionRecordsRepository = (dependencies: BaseDependencies) => {
 			return await db
 				.select({ lineNumber: submissionRecords.lineNumber, errors: submissionRecords.errors })
 				.from(submissionRecords)
-				.where(eq(submissionRecords.fileId, fileId));
+				.where(and(eq(submissionRecords.fileId, fileId), isNotNull(submissionRecords.errors)))
+				.orderBy(submissionRecords.id);
 		} catch (error) {
 			logger.error(LOG_MODULE, `Failed getting Submission Record errors by fileId '${fileId}'`, error);
 			throw new ServiceUnavailable();

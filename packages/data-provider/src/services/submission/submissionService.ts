@@ -439,13 +439,11 @@ const submissionService = (dependencies: BaseDependencies) => {
 	}): Promise<{ entityName: string; errors: SubmissionRecordFieldError[] }> => {
 		const { entityName } = await assertFileBelongsToSubmission(submissionId, fileId);
 
-		const submissionRecords = await submissionRecordsRepository.getByFileIds([fileId]);
+		const fileErrors = await submissionRecordsRepository.getErrorsByFileId(fileId);
 
 		return {
 			entityName,
-			errors: submissionRecords.records.flatMap((record) =>
-				mapSubmissionRecordErrorsToFieldErrors(record.errors, record.lineNumber),
-			),
+			errors: fileErrors.flatMap((record) => mapSubmissionRecordErrorsToFieldErrors(record.errors, record.lineNumber)),
 		};
 	};
 
