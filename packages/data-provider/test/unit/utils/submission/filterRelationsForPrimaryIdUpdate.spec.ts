@@ -29,6 +29,32 @@ describe('Submission Utils - Finds the filter to search for Child Dependencies',
 			dataField: 'personId',
 			dataValue: 'RRRRR001',
 			entityName: 'employee',
+			parentDataField: 'personId',
+		});
+	});
+	it('should read the parent field when the child field referencing it has a different name', () => {
+		const schemaRelations: SchemaChildNode[] = [
+			{
+				schemaName: 'employee',
+				fieldName: 'personId',
+				parent: {
+					schemaName: 'person',
+					fieldName: 'id',
+				},
+			},
+		];
+		const updateRecord: SubmissionUpdateData = {
+			systemId: 'SSS001',
+			new: { id: 'PPPPP001' },
+			old: { id: 'RRRRR001' },
+		};
+		const result = filterRelationsForPrimaryIdUpdate(schemaRelations, updateRecord);
+		expect(result.length).to.eq(1);
+		expect(result[0]).to.eql({
+			dataField: 'personId',
+			dataValue: 'RRRRR001',
+			entityName: 'employee',
+			parentDataField: 'id',
 		});
 	});
 	it('should return empty filter when record is not changing a primary ID field', () => {
