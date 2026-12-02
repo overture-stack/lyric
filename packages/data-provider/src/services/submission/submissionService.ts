@@ -530,8 +530,8 @@ const submissionService = (dependencies: BaseDependencies) => {
 	 * - The headers are the field names of the file's schema. When the file has UPDATE or DELETE records, a `systemId`
 	 *   column is added at the end, empty for INSERT records.
 	 * - Each row is one of the file's records, ordered by the line it was submitted on.
-	 * - UPDATE rows hold their new values over the record's current Submitted Data, or only their new values when that
-	 *   Submitted Data is not found.
+	 * - UPDATE rows are the record's current Submitted Data with the update applied, so fields the update removes
+	 *   are empty, or only the update's new values when that Submitted Data is not found.
 	 *
 	 * @throws {BadRequest} If the submission does not exist, or the file is not found in the submission.
 	 * @throws {InternalServerError} If the dictionary or schema associated with the file cannot be found.

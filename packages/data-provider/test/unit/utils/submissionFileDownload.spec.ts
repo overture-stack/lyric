@@ -139,6 +139,25 @@ describe('Submission File Download Utils', () => {
 			});
 		});
 
+		it('should leave empty the fields an UPDATE removes', () => {
+			const records = [
+				createRecord({
+					id: 1,
+					actionType: 'UPDATE',
+					data: { systemId: 'SYS1', old: { name: 'Football', tags: ['ball'] }, new: { name: 'Soccer' } },
+					lineNumber: 2,
+				}),
+			];
+
+			const { rows } = buildSubmissionFileData({
+				schema: sportSchema,
+				records,
+				submittedDataBySystemId: new Map([['SYS1', { sport_id: '1', name: 'Football', tags: ['ball'] }]]),
+			});
+
+			expect(rows).to.eql([['1', 'Soccer', '', 'SYS1']]);
+		});
+
 		it('should only use the UPDATE values when the Submitted Data is not found', () => {
 			const records = [
 				createRecord({

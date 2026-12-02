@@ -7,6 +7,7 @@ import type {
 
 import type { SubmissionRecordWithEntityName } from '../repository/submissionRecordsRepository.js';
 import { columnSeparatorValue, type SupportedFileExtension } from './fileUtils.js';
+import { updateEntityData } from './submittedDataUtils.js';
 
 // Lectern splits array values on this delimiter when a field doesn't define its own
 const DEFAULT_ARRAY_DELIMITER = ',';
@@ -89,7 +90,7 @@ const isSubmissionDeleteData = (data: SubmissionData): data is SubmissionDeleteD
 
 /**
  * Gets the row data of a Submission Record, with its system ID for UPDATE and DELETE records.
- * An UPDATE row holds its new values over the record's current Submitted Data, or only its new values when that
+ * An UPDATE row is the record's current Submitted Data with the update applied, or only its new values when that
  * Submitted Data is not found.
  */
 const getRecordRowData = (
@@ -98,9 +99,9 @@ const getRecordRowData = (
 ): { data: DataRecord; systemId?: string } => {
 	const { data } = record;
 	if (isSubmissionUpdateData(data)) {
-		// An UPDATE record only stores the fields it changes, so the unchanged fields come from the Submitted Data
+		// An UPDATE record only stores the fields it changes or removes, so it's applied the same way it is on commit
 		const currentData = submittedDataBySystemId.get(data.systemId) ?? {};
-		return { data: { ...currentData, ...data.new }, systemId: data.systemId };
+		return { data: updateEntityData(currentData, data), systemId: data.systemId };
 	}
 	if (isSubmissionDeleteData(data)) {
 		return { data: data.data, systemId: data.systemId };
@@ -134,8 +135,8 @@ const compareByLineNumber = (a: SubmissionRecordWithEntityName, b: SubmissionRec
  *   the end, empty for INSERT records.
  * - `rows` hold one record each, ordered by line number. Records without a line number come last, in the order they
  *   were added to the Submission.
- * - An UPDATE row holds its new values over the current Submitted Data, or only its new values when the system ID is
- *   not in `submittedDataBySystemId`.
+ * - An UPDATE row is the current Submitted Data with the update applied: fields in its old values are removed, then
+ *   its new values are added. When the system ID is not in `submittedDataBySystemId`, the row holds only its new values.
  * - Array values are joined with the field's delimiter, or `,` when the field has none. Missing and `null` values are
  *   empty strings. Values are not quoted.
  *
