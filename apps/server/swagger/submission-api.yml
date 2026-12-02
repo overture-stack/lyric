@@ -227,7 +227,6 @@
 /submission/{submissionId}/errors/download/all:
   get:
     summary: Download the validation errors of every file within a Submission as a zip of CSV or TSV reports
-    description: Responds 404 when the Submission does not exist, and also when none of its files has errors.
     tags:
       - Submission
     parameters:
@@ -257,7 +256,11 @@
       401:
         $ref: '#/components/responses/UnauthorizedError'
       404:
-        $ref: '#/components/responses/NotFound'
+        description: The Submission does not exist, or none of its files has errors
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/responses/Error'
       500:
         $ref: '#/components/responses/ServerError'
       503:
