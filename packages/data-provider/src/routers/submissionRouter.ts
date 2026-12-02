@@ -118,6 +118,24 @@ const router = ({
 
 	router.delete('/:submissionId/data', ...authenticateThenParseBody, submissionController.deleteByFileId);
 
+	router.get(
+		'/:submissionId/errors/summary',
+		...authenticateThenParseBody,
+		submissionController.getSubmissionErrorsSummaryByFileId,
+	);
+
+	router.get(
+		'/:submissionId/errors/download',
+		...authenticateThenParseBody,
+		submissionController.downloadSubmissionErrorsByFileId,
+	);
+
+	router.get(
+		'/:submissionId/errors/download/all',
+		...authenticateThenParseBody,
+		submissionController.downloadAllSubmissionErrors,
+	);
+
 	router.get('/category/:categoryId', ...authenticateThenParseBody, submissionController.getSubmissionsByCategory);
 
 	router.get(

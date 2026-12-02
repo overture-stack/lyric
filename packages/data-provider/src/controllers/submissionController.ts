@@ -1,4 +1,5 @@
 import type { Response } from 'express';
+import JSZip from 'jszip';
 import { isEmpty } from 'lodash-es';
 
 import { BaseDependencies } from '../config/config.js';
@@ -9,6 +10,7 @@ import createSubmissionService from '../services/submission/submissionService.js
 import createSubmittedDataService from '../services/submittedData/submmittedData.js';
 import { hasUserWriteAccess } from '../utils/authUtils.js';
 import { BadRequest, Forbidden, NotFound, StatusConflict } from '../utils/errors.js';
+import { columnSeparatorValue, getErrorReportFileName } from '../utils/fileUtils.js';
 import { asArray } from '../utils/formatUtils.js';
 import { validateRequest } from '../utils/requestValidation.js';
 import { resolveCategoryId } from '../utils/resolveCategoryId.js';
@@ -20,6 +22,9 @@ import {
 	submissionCommitRequestSchema,
 	submissionDeleteRequestSchema,
 	submissionDetailsRequestSchema,
+	submissionErrorsDownloadAllRequestSchema,
+	submissionErrorsDownloadRequestSchema,
+	submissionErrorsRequestSchema,
 	submissionFileDeleteRequestSchema,
 	submissionsByCategoryRequestSchema,
 	uploadSingleEntitySubmissionDataRequestSchema,
@@ -27,7 +32,11 @@ import {
 } from '../utils/schemas.js';
 import type { SubmissionSummaryResponse } from '../utils/submissionResponseParser.js';
 import { SUBMISSION_RECORD_ACTION_TYPE } from '../utils/submissionTypes.js';
-import { isSubmissionActive, parseSubmissionActionTypes } from '../utils/submissionUtils.js';
+import {
+	formatFieldErrorsAsDelimitedText,
+	isSubmissionActive,
+	parseSubmissionActionTypes,
+} from '../utils/submissionUtils.js';
 import { BATCH_ERROR_TYPE, BatchError, type PaginatedResponse } from '../utils/types.js';
 
 const controller = ({
@@ -295,6 +304,80 @@ const controller = ({
 				});
 
 				return res.status(200).json(submission);
+			} catch (error) {
+				next(error);
+			}
+		}),
+		getSubmissionErrorsSummaryByFileId: validateRequest(submissionErrorsRequestSchema, async (req, res, next) => {
+			try {
+				const submissionId = Number(req.params.submissionId);
+				const fileId = parseInt(req.query.fileId);
+
+				logger.info(
+					LOG_MODULE,
+					`Request Submission errors summary for fileId '${fileId}' on Submission '${submissionId}'`,
+				);
+
+				const summary = await submissionService.getSubmissionErrorsSummaryByFileId({ submissionId, fileId });
+
+				return res.status(200).json(summary);
+			} catch (error) {
+				next(error);
+			}
+		}),
+		downloadSubmissionErrorsByFileId: validateRequest(submissionErrorsDownloadRequestSchema, async (req, res, next) => {
+			try {
+				const submissionId = Number(req.params.submissionId);
+				const fileId = parseInt(req.query.fileId);
+				const fileType = req.query.fileType ?? 'csv';
+
+				logger.info(
+					LOG_MODULE,
+					`Request download Submission errors for fileId '${fileId}' on Submission '${submissionId}' as '${fileType}'`,
+				);
+
+				const { entityName, errors } = await submissionService.getSubmissionErrorsByFileId({ submissionId, fileId });
+
+				const content = formatFieldErrorsAsDelimitedText(errors, columnSeparatorValue[fileType]);
+				const downloadFileName = getErrorReportFileName({ submissionId, fileId, entityName, fileType });
+
+				res.set({
+					'Content-Disposition': `attachment; filename=${downloadFileName}`,
+					'Content-Type': fileType === 'tsv' ? 'text/tab-separated-values' : 'text/csv',
+				});
+
+				return res.status(200).send(content);
+			} catch (error) {
+				next(error);
+			}
+		}),
+		downloadAllSubmissionErrors: validateRequest(submissionErrorsDownloadAllRequestSchema, async (req, res, next) => {
+			try {
+				const submissionId = Number(req.params.submissionId);
+				const fileType = req.query.fileType ?? 'csv';
+
+				logger.info(
+					LOG_MODULE,
+					`Request download of all Submission errors on Submission '${submissionId}' as '${fileType}'`,
+				);
+
+				const reports = await submissionService.getSubmissionErrorReportsBySubmissionId({ submissionId });
+
+				const zip = new JSZip();
+				reports.forEach(({ fileId, entityName, errors }) => {
+					zip.file(
+						getErrorReportFileName({ submissionId, fileId, entityName, fileType }),
+						formatFieldErrorsAsDelimitedText(errors, columnSeparatorValue[fileType]),
+					);
+				});
+				const zipContent = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+
+				res.set({
+					'Content-Disposition': `attachment; filename=submission_${submissionId}_all_errors.zip`,
+					'Content-Type': 'application/zip',
+				});
+
+				return res.status(200).send(zipContent);
 			} catch (error) {
 				next(error);
 			}

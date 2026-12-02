@@ -7,6 +7,7 @@ import type { SQON } from '@overture-stack/sqon-builder';
 
 import { isAuditEventValid, isSubmissionActionTypeValid } from './auditUtils.js';
 import { parseSQON } from './convertSqonToQuery.js';
+import { SUPPORTED_FILE_EXTENSIONS, type SupportedFileExtension } from './fileUtils.js';
 import { isValidCategoryAlias, isValidDateFormat, isValidIdNumber } from './formatUtils.js';
 import { RequestValidation } from './requestValidation.js';
 import { VIEW_TYPE } from './types.js';
@@ -354,6 +355,53 @@ export const submissionDetailsRequestSchema: RequestValidation<
 	pathParams: submissionIdPathParamSchema,
 };
 
+export interface SubmissionErrorsQueryParams extends ParsedQs {
+	fileId: string;
+}
+
+export const submissionErrorsRequestSchema: RequestValidation<
+	object,
+	SubmissionErrorsQueryParams,
+	submissionIdPathParam
+> = {
+	query: zod.object({
+		fileId: positiveInteger,
+	}),
+	pathParams: submissionIdPathParamSchema,
+};
+
+export interface SubmissionErrorsDownloadQueryParams extends ParsedQs {
+	fileId: string;
+	fileType?: SupportedFileExtension;
+}
+
+export const submissionErrorsDownloadRequestSchema: RequestValidation<
+	object,
+	SubmissionErrorsDownloadQueryParams,
+	submissionIdPathParam
+> = {
+	query: zod.object({
+		fileId: positiveInteger,
+		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
+	}),
+	pathParams: submissionIdPathParamSchema,
+};
+
+export interface SubmissionErrorsDownloadAllQueryParams extends ParsedQs {
+	fileType?: SupportedFileExtension;
+}
+
+export const submissionErrorsDownloadAllRequestSchema: RequestValidation<
+	object,
+	SubmissionErrorsDownloadAllQueryParams,
+	submissionIdPathParam
+> = {
+	query: zod.object({
+		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
+	}),
+	pathParams: submissionIdPathParamSchema,
+};
+
 export const submissionActiveByOrganizationRequestSchema: RequestValidation<
 	object,
 	ParsedQs,
@@ -603,7 +651,7 @@ export const DataGetBySystemIdRequestSchema: RequestValidation<
 
 export const downloadDataFileTemplatesSchema = {
 	query: zod.object({
-		fileType: zod.enum(['csv', 'tsv']).optional(),
+		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
 	}),
 	pathParams: zod.object({
 		categoryId: categoryIdSchema,
