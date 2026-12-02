@@ -27,6 +27,11 @@ export type SubmissionUpdateRecordWithEntityName = {
 };
 
 /**
+ * `'UNKNOWN'` is a fallback for persisted errors whose `reason` isn't a known `SubmissionRecordError` variant.
+ */
+export type SubmissionRecordFieldErrorReason = SubmissionRecordError['reason'] | 'UNKNOWN';
+
+/**
  * A single Submission Record validation error, normalized to a flat, field-level shape regardless of
  * which underlying error variant (`SubmissionRecordError`) produced it. `fieldName`/`fieldValue` are
  * omitted for error reasons that aren't scoped to a single field (e.g. `CONFLICTING_ACTION`).
@@ -41,7 +46,7 @@ export type SubmissionRecordFieldError = {
 	fieldName?: string;
 	fieldValue?: DataRecordValue;
 	message: string;
-	reason: SubmissionRecordError['reason'];
+	reason: SubmissionRecordFieldErrorReason;
 	restrictionType?: string;
 };
 
@@ -56,7 +61,7 @@ export type SubmissionRecordFieldError = {
  */
 export type SubmissionErrorFieldReasonCount = {
 	fieldName?: string;
-	reason: SubmissionRecordError['reason'];
+	reason: SubmissionRecordFieldErrorReason;
 	restrictionType?: string;
 	message: string;
 	count: number;

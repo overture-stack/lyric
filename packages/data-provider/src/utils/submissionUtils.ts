@@ -694,8 +694,16 @@ const toFieldErrors = (error: SubmissionRecordError): FieldErrorWithoutRowNumber
 		case 'CONFLICTING_ACTION':
 			return [{ message: error.message, reason: error.reason }];
 		default: {
-			const unreachable: never = error;
-			return unreachable;
+			// `error` is `never` here (all variants handled above), so this block is only reachable if that JSON doesn't match the type.
+			const unknownError: Partial<Omit<SubmissionRecordFieldError, 'reason'>> & { reason?: string } = error;
+			return [
+				{
+					fieldName: unknownError.fieldName,
+					fieldValue: unknownError.fieldValue,
+					message: unknownError.message ?? `Unrecognized error reason '${unknownError.reason}'`,
+					reason: 'UNKNOWN',
+				},
+			];
 		}
 	}
 };
