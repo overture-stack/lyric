@@ -152,13 +152,13 @@ describe('Integration - Submission Router - GET /:submissionId/errors/summary', 
 		expect(response.body).to.deep.equal({ recordsWithErrors: 0, errorsByFieldAndReason: [] });
 	});
 
-	it('returns 404 when the file does not belong to the submission', async () => {
+	it('returns 400 when the file does not belong to the submission', async () => {
 		const response = await app.get(`/${submissionId}/errors/summary`).query({ fileId: fileId + 999 });
 
-		expect(response.status).to.eq(404);
+		expect(response.status).to.eq(400);
 	});
 
-	it('returns 404 when the file exists but belongs to a different submission', async () => {
+	it('returns 400 when the file exists but belongs to a different submission', async () => {
 		const otherSubmissionId = await lyricProvider.repositories.submission.save({
 			dictionaryCategoryId: categoryId,
 			dictionaryId,
@@ -169,7 +169,7 @@ describe('Integration - Submission Router - GET /:submissionId/errors/summary', 
 
 		const response = await app.get(`/${otherSubmissionId}/errors/summary`).query({ fileId });
 
-		expect(response.status).to.eq(404);
+		expect(response.status).to.eq(400);
 	});
 
 	it('returns 400 when fileId is missing', async () => {
@@ -353,13 +353,13 @@ describe('Integration - Submission Router - GET /:submissionId/errors/download',
 		);
 	});
 
-	it('returns 404 when the file does not belong to the submission', async () => {
+	it('returns 400 when the file does not belong to the submission', async () => {
 		const response = await app.get(`/${submissionId}/errors/download`).query({ fileId: fileId + 999 });
 
-		expect(response.status).to.eq(404);
+		expect(response.status).to.eq(400);
 	});
 
-	it('returns 404 when the file exists but belongs to a different submission', async () => {
+	it('returns 400 when the file exists but belongs to a different submission', async () => {
 		const otherSubmissionId = await lyricProvider.repositories.submission.save({
 			dictionaryCategoryId: categoryId,
 			dictionaryId,
@@ -370,7 +370,7 @@ describe('Integration - Submission Router - GET /:submissionId/errors/download',
 
 		const response = await app.get(`/${otherSubmissionId}/errors/download`).query({ fileId });
 
-		expect(response.status).to.eq(404);
+		expect(response.status).to.eq(400);
 	});
 
 	it('returns 400 when fileId is missing', async () => {

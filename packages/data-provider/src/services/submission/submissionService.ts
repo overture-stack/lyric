@@ -412,12 +412,12 @@ const submissionService = (dependencies: BaseDependencies) => {
 	};
 
 	/**
-	 * Returns the file named by `fileId`, or throws NotFound unless it belongs to `submissionId`.
+	 * Returns the file named by `fileId`, or throws BadRequest unless it belongs to `submissionId`.
 	 */
 	const assertFileBelongsToSubmission = async (submissionId: number, fileId: number): Promise<SubmissionFile> => {
 		const submissionFile = await submissionFilesRepository.getById(fileId);
 		if (!submissionFile || submissionFile.submissionId !== submissionId) {
-			throw new NotFound(`File '${fileId}' not found in Submission '${submissionId}'`);
+			throw new BadRequest(`File '${fileId}' not found in Submission '${submissionId}'`);
 		}
 		return submissionFile;
 	};
