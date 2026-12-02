@@ -30,9 +30,10 @@ describe('Submission Utils - Transforms updates from the Submission object into 
 			entityName: string;
 			dataField: string;
 			dataValue: string;
+			parentDataField: string;
 		}[] = [
-			{ entityName: 'animals', dataField: 'scientificName', dataValue: 'tigris' },
-			{ entityName: 'plants', dataField: 'scientificName', dataValue: 'tigris' },
+			{ entityName: 'animals', dataField: 'scientificName', dataValue: 'tigris', parentDataField: 'scientificName' },
+			{ entityName: 'plants', dataField: 'scientificName', dataValue: 'tigris', parentDataField: 'scientificName' },
 		];
 		const newDataRecord: DataRecord = {
 			scientificName: 'Panthera Tigris',
@@ -74,7 +75,9 @@ describe('Submission Utils - Transforms updates from the Submission object into 
 		};
 
 		const dependentData: Record<string, SubmittedData[]> = { animals: [dependant], keepers: [grandchild] };
-		const filterEntity = [{ entityName: 'animals', dataField: 'scientificName', dataValue: 'tigris' }];
+		const filterEntity = [
+			{ entityName: 'animals', dataField: 'scientificName', dataValue: 'tigris', parentDataField: 'scientificName' },
+		];
 		const newDataRecord: DataRecord = { scientificName: 'Panthera Tigris' };
 
 		const response = mapGroupedUpdateSubmissionData({ dependentData, filterEntity, newDataRecord });
@@ -84,6 +87,41 @@ describe('Submission Utils - Transforms updates from the Submission object into 
 					systemId: 'TGR1425',
 					old: { scientificName: 'tigris' },
 					new: { scientificName: 'Panthera Tigris' },
+				},
+			],
+		});
+	});
+
+	it('should take the new value from the parent field when the child field referencing it has a different name', () => {
+		const dependant: SubmittedData = {
+			id: 5,
+			data: { name: 'tiger', species: 'tigris' },
+			dictionaryCategoryId: 20,
+			entityName: 'animals',
+			isValid: true,
+			lastValidSchemaId: 20,
+			organization: 'zoo',
+			originalSchemaId: 20,
+			systemId: 'TGR1425',
+			createdAt: todaysDate,
+			createdBy: 'me',
+			updatedAt: null,
+			updatedBy: null,
+		};
+
+		const dependentData: Record<string, SubmittedData[]> = { animals: [dependant] };
+		const filterEntity = [
+			{ entityName: 'animals', dataField: 'species', dataValue: 'tigris', parentDataField: 'scientificName' },
+		];
+		const newDataRecord: DataRecord = { scientificName: 'Panthera Tigris' };
+
+		const response = mapGroupedUpdateSubmissionData({ dependentData, filterEntity, newDataRecord });
+		expect(response).to.eql({
+			animals: [
+				{
+					systemId: 'TGR1425',
+					old: { species: 'tigris' },
+					new: { species: 'Panthera Tigris' },
 				},
 			],
 		});
