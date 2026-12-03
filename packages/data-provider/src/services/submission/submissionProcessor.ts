@@ -1,6 +1,11 @@
 import * as _ from 'lodash-es';
 
-import type { DataRecord, DictionaryValidationRecordErrorDetails, Schema } from '@overture-stack/lectern-client';
+import {
+	type DataRecord,
+	type DictionaryValidationRecordErrorDetails,
+	normalize,
+	type Schema,
+} from '@overture-stack/lectern-client';
 import type {
 	DataDiff,
 	NewSubmissionRecord,
@@ -25,7 +30,7 @@ import type { RepositoryTransaction } from '../../repository/types.js';
 import { getDictionarySchemaRelations, type SchemaChildNode } from '../../utils/dictionarySchemaRelations.js';
 import { BadRequest, InternalServerError, StatusConflict } from '../../utils/errors.js';
 import { formatByteSize, genericSubmissionFileName, getSizeInBytes, toLineNumber } from '../../utils/fileUtils.js';
-import { normalizeRecordValues, parseRecordsToInsert } from '../../utils/recordsParser.js';
+import { parseRecordsToInsert } from '../../utils/recordsParser.js';
 import {
 	describeStagedActions,
 	extractRecordIdsFromSubmissionErrors,
@@ -785,7 +790,9 @@ const createSubmissionProcessor = (dependencies: BaseDependencies) => {
 		const { getSubmissionById } = submissionRepository;
 
 		try {
-			const normalizedRecords = records.map((record) => normalizeRecordValues(record, schema));
+			// A failed result still holds the record, with the original value kept for each field that could not be normalized.
+			// Those values are left for validation to report.
+			const normalizedRecords = records.map((record) => normalize.normalizeRecordValues(record, schema).data.record);
 
 			const filesDataProcessed = await compareUpdatedData(normalizedRecords, schema.name);
 
