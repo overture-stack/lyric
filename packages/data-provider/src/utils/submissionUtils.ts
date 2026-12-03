@@ -6,7 +6,6 @@ import {
 	type DataRecord,
 	Dictionary as SchemasDictionary,
 	DictionaryValidationError,
-	parse,
 	type ParseSchemaError,
 	Schema,
 	TestResult,
@@ -608,11 +607,6 @@ export const validateSchemas = (
 	};
 
 	return validate.validateDictionary(schemasData, schemasDictionary);
-};
-
-export const parseToSchema = (schema: Schema) => (record: Record<string, string>) => {
-	const parsedRecord = parse.parseRecordValues(record, schema);
-	return parsedRecord.data.record;
 };
 
 export const parseSubmissionActionTypes = (values: unknown): SubmissionRecordActionType[] => {

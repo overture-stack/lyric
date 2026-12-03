@@ -29,15 +29,15 @@ describe('parseRecordsToInsert', () => {
 			},
 		],
 	};
-	it('should convert a collection of raw entity records into typed batches ready for insertion', () => {
+	it('should normalize a collection of entity records ready for insertion', () => {
 		const records: EntityData = {
 			user: [
-				{ id: '1', name: 'Alice', birthYear: '2000', hasAllergies: 'false' },
-				{ id: '2', name: 'Pedro', birthYear: '1990', hasAllergies: 'true' },
+				{ id: 1, name: ' Alice ', birthYear: 2000, hasAllergies: false },
+				{ id: 2, name: 'Pedro', birthYear: 1990, hasAllergies: true },
 			],
 			product: [
-				{ id: '101', name: 'Laptop' },
-				{ id: '102', name: 'Monitor' },
+				{ id: 101, name: 'Laptop' },
+				{ id: 102, name: 'Monitor\t' },
 			],
 		};
 
