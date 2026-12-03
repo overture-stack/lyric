@@ -2,7 +2,12 @@ import type { SQL } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm/sql';
 
-import { type NewSubmission, type Submission, submissions } from '@overture-stack/lyric-data-model/models';
+import {
+	type NewSubmission,
+	type Submission,
+	submissions,
+	submissionStatusEnum,
+} from '@overture-stack/lyric-data-model/models';
 
 import { BaseDependencies } from '../config/config.js';
 import { ServiceUnavailable } from '../utils/errors.js';
@@ -32,15 +37,26 @@ export type SubmissionWithDictionaryAndCategoryRepositoryRecord = {
 	updatedBy: string | null;
 };
 
+/**
+ * Sort expression for `status` that follows the lifecycle order declared in `submissionStatusEnum`.
+ *
+ * Produces `CASE "status" WHEN 'OPEN' THEN 0 WHEN 'VALIDATING' THEN 1 ... END`. The values are compared as enum
+ * literals, so a value that is not part of the database enum raises an error instead of silently ranking as NULL.
+ */
+const submissionStatusRank: SQL = sql`CASE ${submissions.status} ${sql.join(
+	submissionStatusEnum.enumValues.map((value, index) => sql`WHEN ${value} THEN ${index}`),
+	sql` `,
+)} END`;
+
 const submissionSortColumns = {
 	createdAt: submissions.createdAt,
 	createdBy: submissions.createdBy,
 	id: submissions.id,
 	organization: submissions.organization,
-	status: submissions.status,
+	status: submissionStatusRank,
 	updatedAt: submissions.updatedAt,
 	updatedBy: submissions.updatedBy,
-} as const satisfies Record<SubmissionSortField, PgColumn>;
+} as const satisfies Record<SubmissionSortField, PgColumn | SQL>;
 
 const activeSubmissionRepository = (dependencies: BaseDependencies) => {
 	const LOG_MODULE = 'ACTIVE_SUBMISSION_REPOSITORY';

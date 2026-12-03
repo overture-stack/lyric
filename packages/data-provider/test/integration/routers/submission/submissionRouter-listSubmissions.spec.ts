@@ -60,6 +60,7 @@ describe('Integration - Submission Router - GET /category/:categoryId', () => {
 	let app: supertest.Agent;
 	let lyricProvider: LyricProvider;
 	let categoryId: number;
+	let dictionaryId: number;
 	let submissionIds: Record<SubmissionName, number>;
 
 	const listSubmissionNames = async (query: string): Promise<SubmissionName[]> => {
@@ -89,6 +90,7 @@ describe('Integration - Submission Router - GET /category/:categoryId', () => {
 			activeDictionaryId: dictionary.id,
 		});
 		categoryId = category.id;
+		dictionaryId = dictionary.id;
 
 		const otherCategory = await lyricProvider.repositories.category.save({
 			name: 'other-category',
@@ -161,6 +163,40 @@ describe('Integration - Submission Router - GET /category/:categoryId', () => {
 
 		it('sorts by status in lifecycle order, not alphabetically', async () => {
 			expect(await listSubmissionNames('sort=status')).to.eql(['alpha', 'charlie', 'delta', 'bravo']);
+		});
+
+		it('sorts by status in lifecycle order across every status, including those added to the enum after it was created', async () => {
+			// VALIDATING and COMMITTING were appended to the database enum by later migrations, so the raw enum order
+			// would place them after COMMITTED
+			const validatingId = await lyricProvider.repositories.submission.save({
+				...submissionFixtures.alpha,
+				dictionaryCategoryId: categoryId,
+				dictionaryId,
+				status: 'VALIDATING',
+			});
+			const committingId = await lyricProvider.repositories.submission.save({
+				...submissionFixtures.alpha,
+				dictionaryCategoryId: categoryId,
+				dictionaryId,
+				status: 'COMMITTING',
+			});
+
+			await lyricProvider.repositories.submission.save({
+				...submissionFixtures.alpha,
+				dictionaryCategoryId: categoryId,
+				dictionaryId,
+				status: 'INVALID',
+			});
+
+			const response = await app.get(`/category/${categoryId}?sort=status`);
+			expect(response.status, JSON.stringify(response.body)).to.eq(200);
+			const statusesInOrder = response.body.records.map((record: { status: string }) => record.status);
+			expect(statusesInOrder).to.eql(['OPEN', 'VALIDATING', 'VALID', 'INVALID', 'CLOSED', 'COMMITTING', 'COMMITTED']);
+
+			const reversed = await app.get(`/category/${categoryId}?sort=-status`);
+			const reversedIds = reversed.body.records.map((record: { id: number }) => record.id);
+			expect(reversedIds.indexOf(committingId)).to.be.lessThan(reversedIds.indexOf(validatingId));
+			expect(reversedIds[0]).to.eq(submissionIds.bravo);
 		});
 
 		it('sorts by ID in either direction', async () => {
