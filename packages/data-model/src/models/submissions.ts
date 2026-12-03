@@ -5,6 +5,10 @@ import { dictionaries } from './dictionaries.js';
 import { dictionaryCategories } from './dictionary_categories.js';
 import { submissionFiles } from './submission_files.js';
 
+/**
+ * Submission statuses listed in lifecycle order. This array is the
+ * source of truth for that order and sorting Submissions by status
+ */
 export const submissionStatusEnum = pgEnum('submission_status', [
 	'OPEN',
 	'VALIDATING',
