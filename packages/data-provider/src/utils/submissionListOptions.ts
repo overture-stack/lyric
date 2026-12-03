@@ -76,7 +76,7 @@ export const buildSubmissionListOptions = ({
 		statuses: onlyActive
 			? [...openSubmissionStatus, ...inProcessSubmissionStatus]
 			: asArray(status ?? [])
-					.map((value) => value.toUpperCase())
+					.map((value) => value.trim().toUpperCase())
 					.filter(isSubmissionStatus),
 		username,
 	},
