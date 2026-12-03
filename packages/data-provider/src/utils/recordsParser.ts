@@ -1,61 +1,8 @@
-import type { DataRecord, DataRecordValue, Schema, SchemaField } from '@overture-stack/lectern-client';
+import { type DataRecord, normalize, type Schema } from '@overture-stack/lectern-client';
 
 import { getSchemaByName } from './dictionaryUtils.js';
 import { notEmpty } from './formatUtils.js';
 import type { EntityData, SchemasDictionary } from './types.js';
-
-// TODO: Replace the normalization below with Lectern's once it exports value normalization separately from parsing:
-// https://github.com/overture-stack/lectern/issues/473
-// It applies the same trimming and codeList formatting that Lectern's parsing applies to string values.
-
-/**
- * Collects the string options of every codeList in a field's restrictions, including codeLists inside the `then` and
- * `else` branches of conditional restrictions.
- */
-const collectCodeListOptions = (restrictions: unknown): string[] => {
-	if (Array.isArray(restrictions)) {
-		return restrictions.flatMap(collectCodeListOptions);
-	}
-	if (typeof restrictions !== 'object' || restrictions === null) {
-		return [];
-	}
-	if ('if' in restrictions) {
-		const thenOptions = 'then' in restrictions ? collectCodeListOptions(restrictions.then) : [];
-		const elseOptions = 'else' in restrictions ? collectCodeListOptions(restrictions.else) : [];
-		return [...thenOptions, ...elseOptions];
-	}
-	if ('codeList' in restrictions && Array.isArray(restrictions.codeList)) {
-		return restrictions.codeList.filter((option): option is string => typeof option === 'string');
-	}
-	return [];
-};
-
-/**
- * Trims a string, and replaces it with the codeList option it matches when compared case insensitively.
- */
-const normalizeString = (value: string, codeListOptions: string[]): string => {
-	const trimmed = value.trim();
-	const candidate = trimmed.toLowerCase();
-	return codeListOptions.find((option) => option.trim().toLowerCase() === candidate) ?? trimmed;
-};
-
-const normalizeFieldValue = (value: DataRecordValue, fieldDefinition: SchemaField): DataRecordValue => {
-	// Lectern only matches codeList formatting for string fields
-	const codeListOptions =
-		fieldDefinition.valueType === 'string' ? collectCodeListOptions(fieldDefinition.restrictions) : [];
-
-	if (typeof value === 'string') {
-		const normalizedValue = normalizeString(value, codeListOptions);
-		if (normalizedValue === '') {
-			return fieldDefinition.isArray ? [] : undefined;
-		}
-		return normalizedValue;
-	}
-	if (Array.isArray(value) && value.every((element): element is string => typeof element === 'string')) {
-		return value.map((element) => normalizeString(element, codeListOptions));
-	}
-	return value;
-};
 
 /**
  * Normalizes the values of a record using the field definitions of the given schema, without changing their types:
@@ -64,17 +11,16 @@ const normalizeFieldValue = (value: DataRecordValue, fieldDefinition: SchemaFiel
  * - For string fields, a value matching a codeList option when compared case insensitively is replaced with the
  *   option's formatting. CodeLists inside conditional restrictions are included.
  * - An empty or whitespace only string is treated as no value: it becomes `undefined`, or `[]` for an array field.
- *   An empty element inside an array is kept as an empty string.
+ * - An array holding an empty, whitespace only, or `undefined` element is returned unchanged.
  * - Numbers, booleans, and arrays of them are returned unchanged.
  * - Fields not defined in the schema are returned unchanged.
+ *
+ * Values are not validated, so this does not fail.
  */
 export const normalizeRecordValues = (record: DataRecord, schema: Schema): DataRecord => {
-	const normalizedRecord: DataRecord = {};
-	for (const [fieldName, value] of Object.entries(record)) {
-		const fieldDefinition = schema.fields.find((field) => field.name === fieldName);
-		normalizedRecord[fieldName] = fieldDefinition ? normalizeFieldValue(value, fieldDefinition) : value;
-	}
-	return normalizedRecord;
+	// A failed result still holds the record, with the original value kept for each field that could not be normalized.
+	// Those values are left for validation to report.
+	return normalize.normalizeRecordValues(record, schema).data.record;
 };
 
 /**

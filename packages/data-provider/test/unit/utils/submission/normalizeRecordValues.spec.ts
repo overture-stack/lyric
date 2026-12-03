@@ -56,9 +56,9 @@ describe('normalizeRecordValues', () => {
 		expect(result).to.eql({ donor_id: undefined, sex: undefined, aliases: [], tissues: [] });
 	});
 
-	it('should keep an empty element inside an array as an empty string', () => {
-		const result = normalizeRecordValues({ aliases: ['a', '  '] }, schema);
-		expect(result).to.eql({ aliases: ['a', ''] });
+	it('should keep an array with an empty element unchanged', () => {
+		const result = normalizeRecordValues({ donor_id: ' DO-1 ', aliases: [' a ', '  '] }, schema);
+		expect(result).to.eql({ donor_id: 'DO-1', aliases: [' a ', '  '] });
 	});
 
 	it('should not convert value types', () => {
