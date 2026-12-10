@@ -107,4 +107,27 @@ describe('Submission Utils - Segregate the updates based on whether they involve
 			old: { name: 'Pepe' },
 		});
 	});
+
+	it('returns 1 record on idFieldChangeRecord when the changed ID field has a different name in the child', () => {
+		const submissionUpdateRecord: Record<string, SubmissionUpdateData[]> = {
+			person: [{ systemId: 'PER987', new: { id: '4' }, old: { id: '1' } }],
+		};
+		const dictionaryRelations: Record<string, SchemaChildNode[]> = {
+			person: [
+				{
+					schemaName: 'employee',
+					fieldName: 'personId',
+					parent: {
+						schemaName: 'person',
+						fieldName: 'id',
+					},
+				},
+			],
+			employee: [],
+		};
+
+		const result = segregateFieldChangeRecords(submissionUpdateRecord, dictionaryRelations);
+		expect(Object.keys(result['nonIdFieldChangeRecord']).length).eq(0);
+		expect(result['idFieldChangeRecord']['person']).eql([{ systemId: 'PER987', new: { id: '4' }, old: { id: '1' } }]);
+	});
 });
