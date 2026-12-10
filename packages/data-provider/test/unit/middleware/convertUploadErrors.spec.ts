@@ -61,7 +61,7 @@ describe('Upload error conversion', () => {
 		const uploadIntoOneField = multer({ storage: multer.memoryStorage() }).single('files');
 		const response = await createApp(uploadIntoOneField).post('/').attach('other', Buffer.from('1'), 'a.csv');
 		expect(response.status).to.equal(400);
-		expect(response.body).to.eql({ error: 'Bad Request', message: 'Unexpected field' });
+		expect(response.body).to.eql({ error: 'Bad Request', message: 'Unexpected file field' });
 	});
 
 	it('should convert an error raised by another copy of multer by its name and code', async () => {
