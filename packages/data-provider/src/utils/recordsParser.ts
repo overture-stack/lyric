@@ -1,36 +1,31 @@
-import { type DataRecord, parse, type Schema } from '@overture-stack/lectern-client';
+import { type DataRecord, normalize, type Schema } from '@overture-stack/lectern-client';
 
 import { getSchemaByName } from './dictionaryUtils.js';
-import { convertRecordToString, notEmpty } from './formatUtils.js';
+import { notEmpty } from './formatUtils.js';
 import type { EntityData, SchemasDictionary } from './types.js';
 
 /**
- * Creates a parser function that converts raw string-based records into typed values using the given schema.
- * Uses Lectern client parsing function
- * @param schema  The schema definition used to interpret and convert field values.
- * @returns A function that takes a record with string values and returns a typed data record based on the schema.
+ * Normalizes records using the given schema with Lectern's `normalize.normalizeRecordValues`, without changing value
+ * types. Records left with no values are dropped.
+ *
+ * Values are not validated, so this does not fail: a field Lectern cannot normalize, such as an array holding an empty
+ * element, keeps its original value.
  */
-export const getSchemaParser = (schema: Schema) => (record: Record<string, string>) => {
-	const parsedRecord = parse.parseRecordValues(record, schema);
-	return parsedRecord.data.record;
+export const normalizeRecords = (dataRecords: DataRecord[], schema: Schema): DataRecord[] => {
+	return (
+		dataRecords
+			// A failed result still holds the record, with the original value kept for each field that could not be
+			// normalized. Those values are left for validation to report.
+			.map((record) => normalize.normalizeRecordValues(record, schema).data.record)
+			.filter(notEmpty)
+	);
 };
 
 /**
- * Parses raw records into typed data records based on the provided schema.
- * @param dataRecords An array of unprocessed records with unknown value types.
- * @param schema The schema definition used to convert and validate each record's fields.
- * @returns An array of valid typed data records.
- */
-export const convertToTypedRecords = (dataRecords: Record<string, unknown>[], schema: Schema): DataRecord[] => {
-	return Object.values(dataRecords).map(convertRecordToString).map(getSchemaParser(schema)).filter(notEmpty);
-};
-
-/**
- * Converts a collection of raw entity records into typed batches ready for insertion,
- * using schema definitions to validate and transform the data.
- * @param records A map of entity names to arrays of raw records. Each record is untyped and unvalidated.
- * @param schemasDictionary A dictionary of schema definitions used to validate and convert each entity's records.
- * @returns A map of entity names to `SubmissionInsertData` batches containing typed records.
+ * Normalizes records grouped by entity name, ready for insertion. Values are normalized as described for
+ * `normalizeRecords`, and are not validated.
+ * @returns A map of entity names to their normalized records. An entity is left out when its name is not a schema in
+ * the dictionary, or when none of its records have values.
  */
 export const parseRecordsToInsert = (
 	records: EntityData,
@@ -45,13 +40,13 @@ export const parseRecordsToInsert = (
 					return null;
 				}
 
-				const parsedRecords = convertToTypedRecords(dataRecords, entitySchema);
-				if (parsedRecords.length === 0) {
+				const normalizedRecords = normalizeRecords(dataRecords, entitySchema);
+				if (normalizedRecords.length === 0) {
 					// No records for this entity
 					return null;
 				}
 
-				return [schemaName, parsedRecords];
+				return [schemaName, normalizedRecords];
 			})
 			.filter(notEmpty),
 	);

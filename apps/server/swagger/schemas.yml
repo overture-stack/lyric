@@ -173,6 +173,68 @@ components:
       description: Content of the record to insert, keyed by field name
       additionalProperties: true
 
+    DataRecordInput:
+      type: object
+      description: >
+        A record sent as JSON, keyed by field name. Each value must already have the JSON type of its field, since values
+        are not converted from strings:
+
+        - `string` fields take a string, such as `"Soccer"`.
+        - `integer` and `number` fields take a number, such as `11`, not the string `"11"`.
+        - `boolean` fields take `true` or `false`, not the strings `"true"` or `"false"`.
+        - Array fields take a JSON array of values of the field's type, such as `["Soccer", "Hockey"]` or `[1, 2]`, not
+          a delimited string such as `"Soccer,Hockey"`.
+        - `null` means the field has no value.
+
+        A value of the wrong type is accepted by the request but fails validation as an invalid value type. The request
+        is refused with `400` when a value is an object, a nested array, an array mixing value types, or an array with a
+        `null` element.
+
+        String values, including each string in an array, are trimmed, and a value matching a codeList option is given
+        that option's casing. An empty or whitespace only string means the field has no value.
+      additionalProperties:
+        oneOf:
+          - type: string
+          - type: number
+          - type: boolean
+          - type: array
+            items:
+              type: string
+          - type: array
+            items:
+              type: number
+          - type: array
+            items:
+              type: boolean
+        nullable: true
+      example:
+        sport_id: 'SP-1'
+        name: 'Soccer'
+        num_players: 11
+        is_aquatic: false
+        positions: ['Goalkeeper', 'Defender']
+
+    DataRecordEditInput:
+      description: >
+        A record to edit, sent as JSON: the `systemId` of the Submitted Data record to change, with the record's new
+        values as described for `DataRecordInput`.
+      allOf:
+        - type: object
+          required:
+            - systemId
+          properties:
+            systemId:
+              type: string
+              description: System ID of the Submitted Data record to edit
+        - $ref: '#/components/schemas/DataRecordInput'
+      example:
+        systemId: 'SPORT1'
+        sport_id: 'SP-1'
+        name: 'Soccer'
+        num_players: 11
+        is_aquatic: false
+        positions: ['Goalkeeper', 'Defender']
+
     SubmissionUpdateData:
       type: object
       required:
