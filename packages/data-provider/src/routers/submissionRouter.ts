@@ -135,6 +135,7 @@ const router = ({
 		...authenticateThenParseBody,
 		submissionController.downloadAllSubmissionErrors,
 	);
+	router.get('/:submissionId/download', ...authenticateThenParseBody, submissionController.downloadFileById);
 
 	router.get('/category/:categoryId', ...authenticateThenParseBody, submissionController.getSubmissionsByCategory);
 
