@@ -15,36 +15,6 @@ import { useState } from 'react';
 import { StatusFilterPopover } from './components/StatusFilterPopover';
 import { COLUMN_NAMES, Submission, SUBMISSION_STATUS, SUBMISSION_STATUS_VALUES } from './utils/types';
 
-export const testData: Array<Submission> = [
-	{
-		submissionId: 'sub-001',
-		createdAt: '2026-10-01T09:00:00Z',
-		createdBy: 'alice@example.com',
-		updatedAt: '2026-10-05T14:30:00Z',
-		updatedBy: 'bob@example.com',
-		studyName: 'PRISM Cohort A',
-		status: SUBMISSION_STATUS.COMMITED,
-	},
-	{
-		submissionId: 'sub-002',
-		createdAt: '2026-10-08T11:15:00Z',
-		createdBy: 'carol@example.com',
-		updatedAt: '2026-10-09T08:45:00Z',
-		updatedBy: 'carol@example.com',
-		studyName: 'BRCA Follow-up',
-		status: SUBMISSION_STATUS.IN_PROGRESS,
-	},
-	{
-		submissionId: 'sub-003',
-		createdAt: '2026-10-12T16:00:00Z',
-		createdBy: 'dave@example.com',
-		updatedAt: '2026-10-15T10:00:00Z',
-		updatedBy: 'eve@example.com',
-		studyName: 'Lung Cancer Registry',
-		status: SUBMISSION_STATUS.COMMITED,
-	},
-];
-
 export const columnHelper = createColumnHelper<typeof features, Submission>();
 
 const defaultColumns = columnHelper.columns([
@@ -97,10 +67,12 @@ export interface SubmissionViewTableProps {
 }
 
 // TODO: Integrate API Layer to fetch data, will use test data for now
-export function SubmissionViewTable({ initialPageSize = 20 }: SubmissionViewTableProps) {
+export function DisplaySubmissionViewTable({ initialPageSize = 20 }: SubmissionViewTableProps) {
 	const [columnFilterState, setColumnFilterState] = useState<ColumnFiltersState>([]);
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [openStatusPopover, setStatusPopover] = useState<boolean>(false);
+
+	// const { submissions } = useDisplaySubmissionsStateContext();
 
 	// TODO: API call here, pass manualSorting options to the fetch query
 	console.log('Replace----', sorting, columnFilterState);
