@@ -1,17 +1,24 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { SubmissionViewTable } from '../SubmissionViewTable';
+import { DisplaySubmissionViewTable } from '../DisplaySubmissionsTable';
+import { DisplaySubmissionViewProvider } from '../table-provider/SubmissionViewProvider';
 
-const meta: Meta<typeof SubmissionViewTable> = {
+const meta: Meta<typeof DisplaySubmissionViewTable> = {
 	title: 'Components/DisplaySubmissionTable',
-	component: SubmissionViewTable,
+	component: DisplaySubmissionViewTable,
 	tags: ['autodocs'],
 };
 
 export default meta;
 
-type Story = StoryObj<typeof SubmissionViewTable>;
+type Story = StoryObj<typeof DisplaySubmissionViewTable>;
 
 export const Default: Story = {
-	args: {},
+	render: () => {
+		return (
+			<DisplaySubmissionViewProvider staticSubmissions={}>
+				<DisplaySubmissionViewTable />;
+			</DisplaySubmissionViewProvider>
+		);
+	},
 };

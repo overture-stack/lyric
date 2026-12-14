@@ -39,3 +39,5 @@ export {
 } from './components/ui/input/input-group';
 export { Textarea } from './components/ui/input/textarea';
 export * from './components/ui/pill/pill';
+export { DisplaySubmissionViewTable } from './components/ui/table/DisplaySubmissionsTable';
+export { SubmissionTable } from './components/ui/table/SubmissionTable';
