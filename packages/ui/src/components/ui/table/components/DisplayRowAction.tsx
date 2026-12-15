@@ -22,10 +22,10 @@ const DisplayRowAction = (
 						onClick={() => apiHandlers.deleteHandler(id)}
 						disabled={disabled}
 						variant={'outline'}
-						icon={<Trash />}
 						size={'xs'}
 					>
 						{'Remove'}
+						<Trash />
 					</Button>
 				</div>
 			);
@@ -37,30 +37,30 @@ const DisplayRowAction = (
 						onClick={() => apiHandlers.deleteHandler(id)}
 						disabled={disabled}
 						variant={'outline'}
-						icon={<Trash />}
 						size={'xs'}
 					>
 						{'Remove'}
+						<Trash />
 					</Button>
 					<Button
 						className="cursor-pointer"
 						onClick={() => apiHandlers.downloadErrorFileHandler(id)}
 						disabled={disabled}
 						variant={'outline'}
-						icon={<FileExclamationPoint />}
 						size={'xs'}
 					>
 						{'Error Report'}
+						<FileExclamationPoint />
 					</Button>
 					<Button
 						className="cursor-pointer"
 						onClick={() => apiHandlers.downloadFileHandler(id)}
 						disabled={disabled}
 						variant={'outline'}
-						icon={<Download />}
 						size={'xs'}
 					>
 						{'Download File'}
+						<Download />
 					</Button>
 				</div>
 			);
