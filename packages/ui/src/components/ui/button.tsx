@@ -1,6 +1,6 @@
-import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
+import { Slot } from 'radix-ui';
 import * as React from 'react';
 
 const buttonVariants = cva(
@@ -16,7 +16,6 @@ const buttonVariants = cva(
 				secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
 				ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
 				link: 'text-primary underline-offset-4 hover:underline',
-				white: 'border border-gray-300 bg-white',
 			},
 			size: {
 				default: 'h-9 px-4 py-2 has-[>svg]:px-3',
@@ -36,35 +35,27 @@ const buttonVariants = cva(
 	},
 );
 
-export interface ButtonProps
-	extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
-	asChild?: boolean;
-	icon?: React.ReactNode;
-	iconPosition?: 'left' | 'right';
+function Button({
+	className,
+	variant = 'default',
+	size = 'default',
+	asChild = false,
+	...props
+}: React.ComponentProps<'button'> &
+	VariantProps<typeof buttonVariants> & {
+		asChild?: boolean;
+	}) {
+	const Comp = asChild ? Slot.Root : 'button';
+
+	return (
+		<Comp
+			data-slot="button"
+			data-variant={variant}
+			data-size={size}
+			className={cn(buttonVariants({ variant, size, className }))}
+			{...props}
+		/>
+	);
 }
-
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-	({ className, variant, size, asChild = false, icon, iconPosition = 'left', children, ...props }, ref) => {
-		const classes = cn(buttonVariants({ variant, size, className }));
-
-		// Slot merges its props onto its single child element, so it must receive the child itself, not a wrapper
-		if (asChild) {
-			return (
-				<Slot className={classes} ref={ref} {...props}>
-					{children}
-				</Slot>
-			);
-		}
-
-		return (
-			<button className={classes} ref={ref} {...props}>
-				{icon && iconPosition === 'left' && icon}
-				{size !== 'icon' ? children : null}
-				{icon && iconPosition === 'right' && icon}
-			</button>
-		);
-	},
-);
-Button.displayName = 'Button';
 
 export { Button, buttonVariants };
