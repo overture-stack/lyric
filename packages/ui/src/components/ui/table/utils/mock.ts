@@ -1,5 +1,4 @@
-import { SchemasDictionary, SUBMISSION_STATUS } from '@overture-stack/lyric';
-import { SubmissionSummaryResponse } from '@overture-stack/lyric/dist/src/utils/submissionResponseParser';
+import { SchemasDictionary } from '@overture-stack/lyric';
 
 export const validResponse = {
 	id: 1,
@@ -440,33 +439,3 @@ export const validatedResponse = {
 	updatedAt: new Date(),
 	updatedBy: '',
 };
-
-export const testData: Array<SubmissionSummaryResponse> = [
-	{
-		id: 32,
-		createdAt: '2026-10-01T09:00:00Z',
-		createdBy: 'alice@example.com',
-		updatedAt: '2026-10-05T14:30:00Z',
-		updatedBy: 'bob@example.com',
-		studyId: 'PRISM Cohort A',
-		status: SUBMISSION_STATUS.COMMITTED,
-	},
-	{
-		id: 33,
-		createdAt: '2026-10-08T11:15:00Z',
-		createdBy: 'carol@example.com',
-		updatedAt: '2026-10-09T08:45:00Z',
-		updatedBy: 'carol@example.com',
-		studyId: 'BRCA Follow-up',
-		status: SUBMISSION_STATUS.VALIDATING,
-	},
-	{
-		id: 34,
-		createdAt: '2026-10-12T16:00:00Z',
-		createdBy: 'dave@example.com',
-		updatedAt: '2026-10-15T10:00:00Z',
-		updatedBy: 'eve@example.com',
-		studyId: 'Lung Cancer Registry',
-		status: SUBMISSION_STATUS.COMMITTED,
-	},
-];
