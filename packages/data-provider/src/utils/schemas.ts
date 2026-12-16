@@ -333,7 +333,7 @@ export const submissionErrorsRequestSchema: RequestValidation<
 	submissionIdPathParam
 > = {
 	query: zod.object({
-		fileId: positiveInteger,
+		fileId: fileIdSchema,
 	}),
 	pathParams: submissionIdPathParamSchema,
 };
@@ -349,7 +349,7 @@ export const submissionErrorsDownloadRequestSchema: RequestValidation<
 	submissionIdPathParam
 > = {
 	query: zod.object({
-		fileId: positiveInteger,
+		fileId: fileIdSchema,
 		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
 	}),
 	pathParams: submissionIdPathParamSchema,

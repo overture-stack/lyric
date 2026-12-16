@@ -311,7 +311,7 @@ const controller = ({
 		getSubmissionErrorsSummaryByFileId: validateRequest(submissionErrorsRequestSchema, async (req, res, next) => {
 			try {
 				const submissionId = Number(req.params.submissionId);
-				const fileId = parseInt(req.query.fileId);
+				const fileId = Number(req.query.fileId);
 
 				logger.info(
 					LOG_MODULE,
@@ -328,7 +328,7 @@ const controller = ({
 		downloadSubmissionErrorsByFileId: validateRequest(submissionErrorsDownloadRequestSchema, async (req, res, next) => {
 			try {
 				const submissionId = Number(req.params.submissionId);
-				const fileId = parseInt(req.query.fileId);
+				const fileId = Number(req.query.fileId);
 				const fileType = req.query.fileType ?? 'csv';
 
 				logger.info(

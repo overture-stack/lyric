@@ -5,6 +5,8 @@ import {
 	categoryPathParamsSchema,
 	migrationByIdRequestSchema,
 	submissionByIdRequestSchema,
+	submissionErrorsDownloadRequestSchema,
+	submissionErrorsRequestSchema,
 	submissionFileDeleteRequestSchema,
 	submissionsByCategoryRequestSchema,
 	uploadSubmissionRequestSchema,
@@ -187,4 +189,29 @@ describe('submissionFileDeleteRequestSchema', () => {
 	it('rejects a submission ID that is not digits only', () => {
 		expect(pathParamsSchema?.safeParse({ submissionId: '1e2' }).success).to.be.false;
 	});
+});
+
+describe('submission errors query fileId', () => {
+	const schemas = {
+		submissionErrorsRequestSchema: submissionErrorsRequestSchema.query,
+		submissionErrorsDownloadRequestSchema: submissionErrorsDownloadRequestSchema.query,
+	};
+
+	for (const [name, querySchema] of Object.entries(schemas)) {
+		it(`${name} should accept a positive integer file ID up to the largest serial value`, () => {
+			expect(querySchema?.safeParse({ fileId: '12' }).success).to.be.true;
+			expect(querySchema?.safeParse({ fileId: '2147483647' }).success).to.be.true;
+		});
+
+		it(`${name} should reject a file ID that is not digits only`, () => {
+			for (const fileId of ['12abc', '1e2', '1.5', '-1', '']) {
+				expect(querySchema?.safeParse({ fileId }).success, fileId).to.be.false;
+			}
+		});
+
+		it(`${name} should reject a file ID of 0 or above the largest serial value`, () => {
+			expect(querySchema?.safeParse({ fileId: '0' }).success).to.be.false;
+			expect(querySchema?.safeParse({ fileId: '2147483648' }).success).to.be.false;
+		});
+	}
 });
