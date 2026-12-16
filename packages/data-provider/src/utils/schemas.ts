@@ -7,7 +7,8 @@ import type { SQON } from '@overture-stack/sqon-builder';
 
 import { isAuditEventValid, isSubmissionActionTypeValid } from './auditUtils.js';
 import { parseSQON } from './convertSqonToQuery.js';
-import { isValidCategoryAlias, isValidDateFormat, parseIdNumber, parseNonNegativeInteger } from './formatUtils.js';
+import { SUPPORTED_FILE_EXTENSIONS, type SupportedFileExtension } from './fileUtils.js';
+import { isValidCategoryAlias, isValidDateFormat, parseIdNumber } from './formatUtils.js';
 import { RequestValidation } from './requestValidation.js';
 import { VIEW_TYPE } from './types.js';
 
@@ -55,10 +56,6 @@ const positiveInteger = zod.string().refine((value) => parseIdNumber(value) !== 
 
 const pageSizeSchema = positiveInteger;
 
-const indexIntegerSchema = zod
-	.string()
-	.refine((value) => parseNonNegativeInteger(value) !== undefined, 'not a non-negative integer');
-
 const sqonSchema = zod.custom<SQON>((value) => {
 	try {
 		parseSQON(value);
@@ -80,17 +77,25 @@ const submissionActionTypeSchema = zod
 	.min(1)
 	.refine((value) => isSubmissionActionTypeValid(value), 'invalid Submission Action Type');
 
-const submissionIdSchema = zod
-	.string()
-	.trim()
-	.min(1)
-	.refine((value) => parseIdNumber(value) !== undefined, 'invalid submission ID');
+// The largest value of a PostgreSQL `serial` column, the type of every ID column
+const MAX_SERIAL_ID = 2_147_483_647;
 
-const migrationIdSchema = zod
-	.string()
-	.trim()
-	.min(1)
-	.refine((value) => parseIdNumber(value) !== undefined, 'invalid migration ID');
+// An ID must be digits only, so that `parseInt` and `Number` read the same value from it: `parseInt` reads '1e2' as 1
+// and '12abc' as 12, while `Number` reads them as 100 and NaN
+const idSchema = (description: string) =>
+	zod
+		.string()
+		.trim()
+		.refine(
+			(value) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_SERIAL_ID,
+			`invalid ${description}`,
+		);
+
+const submissionIdSchema = idSchema('submission ID');
+
+const migrationIdSchema = idSchema('migration ID');
+
+const fileIdSchema = idSchema('file ID');
 
 const stringNotEmpty = zod.string().trim().min(1);
 
@@ -300,6 +305,7 @@ export const submissionByIdRequestSchema: RequestValidation<object, ParsedQs, su
 export interface SubmissionsDetailsQueryParams extends PaginationQueryParams {
 	entityNames?: string | string[];
 	actionTypes?: string | string[];
+	fileId?: string;
 }
 
 export const submissionDetailsRequestSchema: RequestValidation<
@@ -311,8 +317,56 @@ export const submissionDetailsRequestSchema: RequestValidation<
 		.object({
 			entityNames: zod.union([entityNameSchema, entityNameSchema.array()]).optional(),
 			actionTypes: zod.union([submissionActionTypeSchema, submissionActionTypeSchema.array()]).optional(),
+			fileId: fileIdSchema.optional(),
 		})
 		.merge(paginationQuerySchema),
+	pathParams: submissionIdPathParamSchema,
+};
+
+export interface SubmissionErrorsQueryParams extends ParsedQs {
+	fileId: string;
+}
+
+export const submissionErrorsRequestSchema: RequestValidation<
+	object,
+	SubmissionErrorsQueryParams,
+	submissionIdPathParam
+> = {
+	query: zod.object({
+		fileId: positiveInteger,
+	}),
+	pathParams: submissionIdPathParamSchema,
+};
+
+export interface SubmissionErrorsDownloadQueryParams extends ParsedQs {
+	fileId: string;
+	fileType?: SupportedFileExtension;
+}
+
+export const submissionErrorsDownloadRequestSchema: RequestValidation<
+	object,
+	SubmissionErrorsDownloadQueryParams,
+	submissionIdPathParam
+> = {
+	query: zod.object({
+		fileId: positiveInteger,
+		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
+	}),
+	pathParams: submissionIdPathParamSchema,
+};
+
+export interface SubmissionErrorsDownloadAllQueryParams extends ParsedQs {
+	fileType?: SupportedFileExtension;
+}
+
+export const submissionErrorsDownloadAllRequestSchema: RequestValidation<
+	object,
+	SubmissionErrorsDownloadAllQueryParams,
+	submissionIdPathParam
+> = {
+	query: zod.object({
+		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
+	}),
 	pathParams: submissionIdPathParamSchema,
 };
 
@@ -351,27 +405,23 @@ export const submissionDeleteRequestSchema: RequestValidation<
 	}),
 };
 
-export interface SubmissionDeleteEntityNameParams extends ParamsDictionary {
-	actionType: string;
+export interface SubmissionFileDeleteParams extends ParamsDictionary {
 	submissionId: string;
 }
 
-export interface SubmissionDeleteEntityNameQueryParams extends ParsedQs {
-	entityName: string;
-	index?: string;
+export interface SubmissionFileDeleteQueryParams extends ParsedQs {
+	fileId: string;
 }
 
-export const submissionDeleteEntityNameRequestSchema: RequestValidation<
+export const submissionFileDeleteRequestSchema: RequestValidation<
 	object,
-	SubmissionDeleteEntityNameQueryParams,
-	SubmissionDeleteEntityNameParams
+	SubmissionFileDeleteQueryParams,
+	SubmissionFileDeleteParams
 > = {
 	query: zod.object({
-		entityName: entityNameSchema,
-		index: indexIntegerSchema.optional(),
+		fileId: fileIdSchema,
 	}),
 	pathParams: zod.object({
-		actionType: submissionActionTypeSchema,
 		submissionId: submissionIdSchema,
 	}),
 };
@@ -569,7 +619,7 @@ export const DataGetBySystemIdRequestSchema: RequestValidation<
 
 export const downloadDataFileTemplatesSchema = {
 	query: zod.object({
-		fileType: zod.enum(['csv', 'tsv']).optional(),
+		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
 	}),
 	pathParams: zod.object({
 		categoryId: categoryIdSchema,

@@ -39,13 +39,9 @@ Stores data submissions, each associated with a dictionary category and dictiona
 
 Key fields in the submissions table include:
 
-- `data`: This field contains the actual submission data stored as a JSON object. The use of JSON allows for flexible and dynamic data structures, accommodating varying submission formats while preserving the integrity of the information.
-
 - `dictionary_category_id`: This field establishes a link to the corresponding dictionary category, which defines the schema against which the submission data will be validated. By referencing the dictionary category, the submission ensures compliance with the rules and structures outlined in the associated dictionary.
 
 - `dictionary_id`: This field links the submission directly to the specific dictionary version being utilized for validation. This connection ensures that the submission is aligned with the correct schema version, enabling consistent validation and data integrity.
-
-- `errors`: This field captures any validation errors encountered during the submission process. It allows for detailed tracking of issues, providing insights into why certain data may not conform to the expected schema.
 
 - `organization`: This field indicates the organization responsible for the submission. This contextual information is essential for data management and auditing purposes, allowing for the tracking of submissions by different entities.
 
@@ -60,7 +56,39 @@ A Submission is a structured process used to prepare, validate, and commit data 
 
 To view the State diagram for submission status [click here](./stateDiagramSubmissionStatus.md)
 
+To view how a Submission is validated [click here](../../data-provider/docs/submission-validation.md)
+
 To view Submission commit workflow [click here](./submissionCommit.md)
+
+
+### - `submission_files`
+Stores file-level metadata for each submission. A submission can have multiple files associated with it.
+
+Key fields in the submission_files table include:
+
+- `submission_id`: Foreign key to `submissions.id`.
+
+- `file_name`: Name of the file or batch associated with the submission.
+
+- `entity_name`: Entity represented by the file.
+
+- `file_size`: File size in bytes
+
+
+### - `submission_records`
+Stores record-level entries for each submission file.
+
+Key fields in the submission_records table include:
+
+- `file_id`: Foreign key to `submission_files.id`.
+
+- `data`: JSON payload for the record operation.
+
+- `action_type`: Record action and can include `INSERT`, `UPDATE`, or `DELETE`.
+
+- `errors`: JSON array of validation or processing errors for the record.
+
+- `state`: Record state and can include `RECEIVED`, `VALID`, or `INVALID`.
 
 
 ### - `submitted_data`

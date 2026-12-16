@@ -5,7 +5,7 @@ import {
 	categoryPathParamsSchema,
 	migrationByIdRequestSchema,
 	submissionByIdRequestSchema,
-	submissionDeleteEntityNameRequestSchema,
+	submissionFileDeleteRequestSchema,
 	submissionsByCategoryRequestSchema,
 	uploadSubmissionRequestSchema,
 } from '../../../src/utils/schemas.js';
@@ -163,25 +163,28 @@ describe('pagination query params', () => {
 	});
 });
 
-describe('submissionDeleteEntityNameRequestSchema query index', () => {
-	const querySchema = submissionDeleteEntityNameRequestSchema.query;
+describe('submissionFileDeleteRequestSchema', () => {
+	const fileQuerySchema = submissionFileDeleteRequestSchema.query;
+	const pathParamsSchema = submissionFileDeleteRequestSchema.pathParams;
 
-	it('should accept a zero-based index, including 0', () => {
-		expect(querySchema?.safeParse({ entityName: 'donor', index: '0' }).success).to.be.true;
-		expect(querySchema?.safeParse({ entityName: 'donor', index: '3' }).success).to.be.true;
+	it('accepts a positive integer file ID and submission ID', () => {
+		expect(fileQuerySchema?.safeParse({ fileId: '12' }).success).to.be.true;
+		expect(pathParamsSchema?.safeParse({ submissionId: '3' }).success).to.be.true;
 	});
 
-	it('should accept a request without an index', () => {
-		expect(querySchema?.safeParse({ entityName: 'donor' }).success).to.be.true;
+	it('rejects a file ID that is not digits only', () => {
+		['1e2', '12abc', '1.5', '-1', '0x10', ''].forEach(
+			(fileId) => expect(fileQuerySchema?.safeParse({ fileId }).success, fileId).to.be.false,
+		);
 	});
 
-	it('should reject an index with a numeric prefix followed by letters', () => {
-		expect(querySchema?.safeParse({ entityName: 'donor', index: '1abc' }).success).to.be.false;
+	it('rejects a file ID of 0 or above the largest serial value', () => {
+		expect(fileQuerySchema?.safeParse({ fileId: '0' }).success).to.be.false;
+		expect(fileQuerySchema?.safeParse({ fileId: '2147483648' }).success).to.be.false;
+		expect(fileQuerySchema?.safeParse({ fileId: '2147483647' }).success).to.be.true;
 	});
 
-	it('should reject a negative or decimal index', () => {
-		for (const value of ['-1', '1.5', '1e3', '']) {
-			expect(querySchema?.safeParse({ entityName: 'donor', index: value }).success, `index '${value}'`).to.be.false;
-		}
+	it('rejects a submission ID that is not digits only', () => {
+		expect(pathParamsSchema?.safeParse({ submissionId: '1e2' }).success).to.be.false;
 	});
 });

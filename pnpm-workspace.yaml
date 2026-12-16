@@ -11,3 +11,7 @@ allowBuilds:
   esbuild: false
   protobufjs: false
   ssh2: false
+minimumReleaseAgeExclude:
+  - '@overture-stack/lectern-client@2.1.0'
+  - '@overture-stack/lectern-dictionary@2.1.0'
+  - '@overture-stack/lectern-validation@2.1.0'
