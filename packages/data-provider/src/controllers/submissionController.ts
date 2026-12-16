@@ -1,4 +1,5 @@
 import type { Response } from 'express';
+import JSZip from 'jszip';
 import { isEmpty } from 'lodash-es';
 
 import { BaseDependencies } from '../config/config.js';
@@ -9,6 +10,7 @@ import createSubmissionService from '../services/submission/submissionService.js
 import createSubmittedDataService from '../services/submittedData/submmittedData.js';
 import { hasUserWriteAccess } from '../utils/authUtils.js';
 import { BadRequest, Forbidden, NotFound, StatusConflict } from '../utils/errors.js';
+import { columnSeparatorValue, getErrorReportFileName } from '../utils/fileUtils.js';
 import { asArray } from '../utils/formatUtils.js';
 import { validateRequest } from '../utils/requestValidation.js';
 import { resolveCategoryId } from '../utils/resolveCategoryId.js';
@@ -18,21 +20,24 @@ import {
 	submissionActiveByOrganizationRequestSchema,
 	submissionByIdRequestSchema,
 	submissionCommitRequestSchema,
-	submissionDeleteEntityNameRequestSchema,
 	submissionDeleteRequestSchema,
 	submissionDetailsRequestSchema,
+	submissionErrorsDownloadAllRequestSchema,
+	submissionErrorsDownloadRequestSchema,
+	submissionErrorsRequestSchema,
+	submissionFileDeleteRequestSchema,
 	submissionsByCategoryRequestSchema,
 	uploadSingleEntitySubmissionDataRequestSchema,
 	uploadSubmissionRequestSchema,
 } from '../utils/schemas.js';
-import { isSubmissionActive, parseSubmissionActionTypes } from '../utils/submissionUtils.js';
+import type { SubmissionSummaryResponse } from '../utils/submissionResponseParser.js';
+import { SUBMISSION_RECORD_ACTION_TYPE } from '../utils/submissionTypes.js';
 import {
-	BATCH_ERROR_TYPE,
-	BatchError,
-	type PaginatedResponse,
-	SUBMISSION_ACTION_TYPE,
-	type SubmissionSummary,
-} from '../utils/types.js';
+	formatFieldErrorsAsDelimitedText,
+	isSubmissionActive,
+	parseSubmissionActionTypes,
+} from '../utils/submissionUtils.js';
+import { BATCH_ERROR_TYPE, BatchError, type PaginatedResponse } from '../utils/types.js';
 
 const controller = ({
 	baseDependencies,
@@ -112,18 +117,13 @@ const controller = ({
 				next(error);
 			}
 		}),
-		deleteEntityName: validateRequest(submissionDeleteEntityNameRequestSchema, async (req, res, next) => {
+		deleteByFileId: validateRequest(submissionFileDeleteRequestSchema, async (req, res, next) => {
 			try {
 				const submissionId = Number(req.params.submissionId);
-				const actionType = SUBMISSION_ACTION_TYPE.parse(req.params.actionType.toUpperCase());
-				const entityName = req.query.entityName;
-				const index = req.query.index ? parseInt(req.query.index) : null;
+				const fileId = Number(req.query.fileId);
 				const user = req.user;
 
-				logger.info(
-					LOG_MODULE,
-					`Request Delete '${entityName ? entityName : 'all'}' records on '{${actionType}}' Active Submission '${submissionId}'`,
-				);
+				logger.info(LOG_MODULE, `Request Delete file ID '${fileId}' on Submission '${submissionId}'`);
 
 				const submission = await submissionService.getSubmissionById(submissionId);
 				if (!submission) {
@@ -136,15 +136,7 @@ const controller = ({
 
 				const username = user?.username || '';
 
-				const deleteSubmissionEntityResult = await submissionService.deleteActiveSubmissionEntity(
-					submissionId,
-					username,
-					{
-						actionType,
-						entityName,
-						index,
-					},
-				);
+				const deleteSubmissionEntityResult = await submissionService.deleteByFileId(submissionId, username, fileId);
 
 				if (isEmpty(deleteSubmissionEntityResult)) {
 					throw new NotFound('Active Submission not found');
@@ -232,7 +224,7 @@ const controller = ({
 		}),
 		getSubmissionsByCategory: validateRequest(
 			submissionsByCategoryRequestSchema,
-			async (req, res: Response<PaginatedResponse<SubmissionSummary>>, next) => {
+			async (req, res: Response<PaginatedResponse<SubmissionSummaryResponse>>, next) => {
 				try {
 					const categoryId = await resolveCategoryId(baseDependencies, req.params.categoryId);
 					if (categoryId === undefined) {
@@ -258,7 +250,7 @@ const controller = ({
 						{ onlyActive, username, organization },
 					);
 
-					const response: PaginatedResponse<SubmissionSummary> = {
+					const response: PaginatedResponse<SubmissionSummaryResponse> = {
 						pagination: {
 							currentPage: page,
 							pageSize: pageSize,
@@ -295,8 +287,9 @@ const controller = ({
 			try {
 				const submissionId = Number(req.params.submissionId);
 				const entityNames = asArray(req.query.entityNames || []);
+				const fileId = req.query.fileId ? Number(req.query.fileId) : undefined;
 
-				const actionTypes = parseSubmissionActionTypes(req.query.actionTypes || SUBMISSION_ACTION_TYPE.options);
+				const actionTypes = parseSubmissionActionTypes(req.query.actionTypes || SUBMISSION_RECORD_ACTION_TYPE.options);
 
 				// query params
 				const page = parseInt(String(req.query.page)) || DEFAULT_PAGE;
@@ -307,14 +300,84 @@ const controller = ({
 				const submission = await submissionService.getSubmissionDetailsById({
 					submissionId,
 					paginationOptions: { page, pageSize },
-					filterOptions: { entityNames, actionTypes },
+					filterOptions: { entityNames, actionTypes, fileId },
 				});
 
-				if (isEmpty(submission)) {
-					throw new NotFound('Submission not found');
-				}
-
 				return res.status(200).json(submission);
+			} catch (error) {
+				next(error);
+			}
+		}),
+		getSubmissionErrorsSummaryByFileId: validateRequest(submissionErrorsRequestSchema, async (req, res, next) => {
+			try {
+				const submissionId = Number(req.params.submissionId);
+				const fileId = parseInt(req.query.fileId);
+
+				logger.info(
+					LOG_MODULE,
+					`Request Submission errors summary for fileId '${fileId}' on Submission '${submissionId}'`,
+				);
+
+				const summary = await submissionService.getSubmissionErrorsSummaryByFileId({ submissionId, fileId });
+
+				return res.status(200).json(summary);
+			} catch (error) {
+				next(error);
+			}
+		}),
+		downloadSubmissionErrorsByFileId: validateRequest(submissionErrorsDownloadRequestSchema, async (req, res, next) => {
+			try {
+				const submissionId = Number(req.params.submissionId);
+				const fileId = parseInt(req.query.fileId);
+				const fileType = req.query.fileType ?? 'csv';
+
+				logger.info(
+					LOG_MODULE,
+					`Request download Submission errors for fileId '${fileId}' on Submission '${submissionId}' as '${fileType}'`,
+				);
+
+				const { entityName, errors } = await submissionService.getSubmissionErrorsByFileId({ submissionId, fileId });
+
+				const content = formatFieldErrorsAsDelimitedText(errors, columnSeparatorValue[fileType]);
+				const downloadFileName = getErrorReportFileName({ submissionId, fileId, entityName, fileType });
+
+				res.set({
+					'Content-Disposition': `attachment; filename=${downloadFileName}`,
+					'Content-Type': fileType === 'tsv' ? 'text/tab-separated-values' : 'text/csv',
+				});
+
+				return res.status(200).send(content);
+			} catch (error) {
+				next(error);
+			}
+		}),
+		downloadAllSubmissionErrors: validateRequest(submissionErrorsDownloadAllRequestSchema, async (req, res, next) => {
+			try {
+				const submissionId = Number(req.params.submissionId);
+				const fileType = req.query.fileType ?? 'csv';
+
+				logger.info(
+					LOG_MODULE,
+					`Request download of all Submission errors on Submission '${submissionId}' as '${fileType}'`,
+				);
+
+				const reports = await submissionService.getSubmissionErrorReportsBySubmissionId({ submissionId });
+
+				const zip = new JSZip();
+				reports.forEach(({ fileId, entityName, errors }) => {
+					zip.file(
+						getErrorReportFileName({ submissionId, fileId, entityName, fileType }),
+						formatFieldErrorsAsDelimitedText(errors, columnSeparatorValue[fileType]),
+					);
+				});
+				const zipContent = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+
+				res.set({
+					'Content-Disposition': `attachment; filename=submission_${submissionId}_all_errors.zip`,
+					'Content-Type': 'application/zip',
+				});
+
+				return res.status(200).send(zipContent);
 			} catch (error) {
 				next(error);
 			}
