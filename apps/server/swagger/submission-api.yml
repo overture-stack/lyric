@@ -385,14 +385,16 @@
       - $ref: '#/components/parameters/query/EntityName'
       - $ref: '#/components/parameters/query/Organization'
     requestBody:
-      description: The JSON payload containing the data to be added to the submission
+      description: >
+        The records to add to the submission. Each value must have the JSON type of its field, such as `true` rather
+        than `"true"` for a boolean field; see `DataRecordInput`.
       required: true
       content:
         application/json:
           schema:
             type: array
             items:
-              type: object
+              $ref: '#/components/schemas/DataRecordInput'
     responses:
       200:
         description: >
@@ -403,7 +405,10 @@
             schema:
               $ref: '#/components/schemas/CreateSubmissionResult'
       400:
-        description: The request is invalid, the payload is empty, or the category has no dictionary
+        description: >
+          The request is invalid, the payload is empty, a record has a value the request refuses (see
+          `DataRecordInput`), or the category has no dictionary. The message names the record index and field of each
+          refused value.
         content:
           application/json:
             schema:
@@ -433,14 +438,16 @@
       - $ref: '#/components/parameters/query/EntityName'
       - $ref: '#/components/parameters/query/Organization'
     requestBody:
-      description: The JSON payload containing the data to be added to the submission
+      description: >
+        The records to edit, each with the `systemId` of the record to change. Each value must have the JSON type of its
+        field, such as `true` rather than `"true"` for a boolean field; see `DataRecordEditInput`.
       required: true
       content:
         application/json:
           schema:
             type: array
             items:
-              type: object
+              $ref: '#/components/schemas/DataRecordEditInput'
     responses:
       200:
         description: >
@@ -451,7 +458,9 @@
             schema:
               $ref: '#/components/schemas/CreateSubmissionResult'
       400:
-        description: The request is invalid or the payload is empty
+        description: >
+          The request is invalid, the payload is empty, or a record has a value the request refuses (see
+          `DataRecordInput`). The message names the record index and field of each refused value.
         content:
           application/json:
             schema:

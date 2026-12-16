@@ -3,7 +3,6 @@ import { describe, it } from 'mocha';
 
 import {
 	asArray,
-	convertRecordToString,
 	isArrayWithValues,
 	isEmptyString,
 	isValidDateFormat,
@@ -54,85 +53,6 @@ describe('Format Utils', () => {
 			expect(result).to.eql([0, false, 'valid']);
 		});
 	});
-	describe('convert property values to string', () => {
-		it('should convert all values in the record to strings', () => {
-			const input = {
-				number: 123,
-				boolean: true,
-				nullValue: null,
-				undefinedValue: undefined,
-				object: { key: 'value' },
-				array: [1, 2, 3],
-			};
-			const expected = {
-				number: '123',
-				boolean: 'true',
-				nullValue: 'null',
-				undefinedValue: 'undefined',
-				object: '[object Object]',
-				array: '1,2,3',
-			};
-
-			const result = convertRecordToString(input);
-
-			expect(result).to.eql(expected);
-		});
-
-		it('should return an empty object when input is an empty object', () => {
-			const input = {};
-			const result = convertRecordToString(input);
-			expect(result).to.eql({});
-		});
-
-		it('should handle a record with all string values', () => {
-			const input = {
-				key1: 'value1',
-				key2: 'value2',
-			};
-			const result = convertRecordToString(input);
-			expect(result).to.eql(input); // Should not change as they are already strings
-		});
-
-		it('should convert boolean values to string correctly', () => {
-			const input = {
-				keyTrue: true,
-				keyFalse: false,
-			};
-			const expected = {
-				keyTrue: 'true',
-				keyFalse: 'false',
-			};
-			const result = convertRecordToString(input);
-			expect(result).to.eql(expected);
-		});
-
-		it('should handle null and undefined values properly', () => {
-			const input = {
-				keyNull: null,
-				keyUndefined: undefined,
-			};
-			const expected = {
-				keyNull: 'null',
-				keyUndefined: 'undefined',
-			};
-			const result = convertRecordToString(input);
-			expect(result).to.eql(expected);
-		});
-
-		it('should handle numeric values correctly', () => {
-			const input = {
-				integer: 10,
-				floating: 10.5,
-			};
-			const expected = {
-				integer: '10',
-				floating: '10.5',
-			};
-			const result = convertRecordToString(input);
-			expect(result).to.eql(expected);
-		});
-	});
-
 	describe('Validate if input is a valid ID number', () => {
 		it('should return true if input is a valid number', () => {
 			const validNumber = 1;

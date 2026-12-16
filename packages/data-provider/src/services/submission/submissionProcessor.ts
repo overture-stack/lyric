@@ -1,6 +1,11 @@
 import * as _ from 'lodash-es';
 
-import type { DataRecord, DictionaryValidationRecordErrorDetails, Schema } from '@overture-stack/lectern-client';
+import {
+	type DataRecord,
+	type DictionaryValidationRecordErrorDetails,
+	normalize,
+	type Schema,
+} from '@overture-stack/lectern-client';
 import type {
 	DataDiff,
 	NewSubmissionRecord,
@@ -25,7 +30,6 @@ import type { RepositoryTransaction } from '../../repository/types.js';
 import { getDictionarySchemaRelations, type SchemaChildNode } from '../../utils/dictionarySchemaRelations.js';
 import { BadRequest, InternalServerError, StatusConflict } from '../../utils/errors.js';
 import { formatByteSize, genericSubmissionFileName, getSizeInBytes, toLineNumber } from '../../utils/fileUtils.js';
-import { convertRecordToString } from '../../utils/formatUtils.js';
 import { parseRecordsToInsert } from '../../utils/recordsParser.js';
 import {
 	describeStagedActions,
@@ -48,7 +52,6 @@ import {
 	mergeAndReferenceEntityData,
 	mergeUpdatesBySystemId,
 	openSubmissionStatus,
-	parseToSchema,
 	segregateFieldChangeRecords,
 	submissionInsertDataFromFiles,
 	validateSchemas,
@@ -772,7 +775,7 @@ const createSubmissionProcessor = (dependencies: BaseDependencies) => {
 	 * @param params.username User who performs the action
 	 */
 	const processEditRecordsAsync = async (
-		records: Record<string, unknown>[],
+		records: DataRecord[],
 		{
 			schema,
 			submissionId,
@@ -787,10 +790,11 @@ const createSubmissionProcessor = (dependencies: BaseDependencies) => {
 		const { getSubmissionById } = submissionRepository;
 
 		try {
-			// Parse file data
-			const recordsParsed = records.map(convertRecordToString).map(parseToSchema(schema));
+			// A failed result still holds the record, with the original value kept for each field that could not be normalized.
+			// Those values are left for validation to report.
+			const normalizedRecords = records.map((record) => normalize.normalizeRecordValues(record, schema).data.record);
 
-			const filesDataProcessed = await compareUpdatedData(recordsParsed, schema.name);
+			const filesDataProcessed = await compareUpdatedData(normalizedRecords, schema.name);
 
 			const submission = await getSubmissionById(submissionId);
 			if (!submission) {

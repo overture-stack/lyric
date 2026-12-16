@@ -85,6 +85,17 @@ describe('Integration - Submission Router - POST /category/:categoryId/data', ()
 		expect(response.status).to.equal(400);
 	});
 
+	it('should return 400 naming the record and field when an array value has a null element', async () => {
+		const response = await app.post(`/category/${categoryId}/data?entityName=sport&organization=testOrg`).send([
+			{ sport_id: '1', name: 'Soccer' },
+			{ sport_id: '2', name: ['Hockey', null] },
+		]);
+
+		expect(response.status).to.equal(400);
+		expect(response.body.message).to.include('1.name is not a valid value');
+		expect(processInsertRecordsAsyncStub.called).to.be.false;
+	});
+
 	it('should return 404 when the category ID does not match any category', async () => {
 		const response = await app
 			.post(`/category/99999/data?entityName=sport&organization=testOrg`)

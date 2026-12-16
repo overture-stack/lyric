@@ -1,7 +1,12 @@
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 
-import { submissionFileDeleteRequestSchema, uploadSubmissionRequestSchema } from '../../../src/utils/schemas.js';
+import {
+	editSingleEntityRequestSchema,
+	submissionFileDeleteRequestSchema,
+	uploadSingleEntitySubmissionDataRequestSchema,
+	uploadSubmissionRequestSchema,
+} from '../../../src/utils/schemas.js';
 
 const bodySchema = uploadSubmissionRequestSchema.body;
 const querySchema = uploadSubmissionRequestSchema.query;
@@ -115,3 +120,57 @@ describe('submissionFileDeleteRequestSchema', () => {
 		expect(pathParamsSchema?.safeParse({ submissionId: '1e2' }).success).to.be.false;
 	});
 });
+
+const dataRecordBodySchemas = [
+	{
+		name: 'uploadSingleEntitySubmissionDataRequestSchema',
+		bodySchema: uploadSingleEntitySubmissionDataRequestSchema.body,
+	},
+	{ name: 'editSingleEntityRequestSchema', bodySchema: editSingleEntityRequestSchema.body },
+];
+
+for (const { name, bodySchema: dataRecordBodySchema } of dataRecordBodySchemas) {
+	describe(`${name} body`, () => {
+		it('should accept strings, numbers and booleans, and arrays of one value type', () => {
+			const input = [
+				{ name: 'Alice', age: 30, active: true, label: 'null', aliases: ['a', 'b'], scores: [1, 2], empty: [] },
+			];
+
+			const result = dataRecordBodySchema?.safeParse(input);
+
+			expect(result).to.deep.equal({ success: true, data: input });
+		});
+
+		it('should convert null to undefined', () => {
+			const result = dataRecordBodySchema?.safeParse([{ name: 'Alice', notes: null }]);
+
+			expect(result).to.deep.equal({ success: true, data: [{ name: 'Alice', notes: undefined }] });
+		});
+
+		it('should reject an array with a null element, naming the record and field', () => {
+			const result = dataRecordBodySchema?.safeParse([{ name: 'Alice' }, { aliases: ['a', null] }]);
+
+			expect(result?.success).to.equal(false);
+			expect(result?.error?.errors.map((issue) => issue.path)).to.deep.equal([[1, 'aliases']]);
+			expect(result?.error?.errors[0]?.message).to.include('no null elements');
+		});
+
+		it('should reject an array with mixed value types', () => {
+			const result = dataRecordBodySchema?.safeParse([{ scores: ['1', 2] }]);
+
+			expect(result?.success).to.equal(false);
+		});
+
+		it('should reject an object as a field value', () => {
+			const result = dataRecordBodySchema?.safeParse([{ details: { key: 'value' } }]);
+
+			expect(result?.success).to.equal(false);
+		});
+
+		it('should reject a nested array as a field value', () => {
+			const result = dataRecordBodySchema?.safeParse([{ matrix: [['a'], ['b']] }]);
+
+			expect(result?.success).to.equal(false);
+		});
+	});
+}
