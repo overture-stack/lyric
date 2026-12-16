@@ -29,7 +29,6 @@ import * as convertSqonToQueryUtils from '../utils/convertSqonToQuery.js';
 import * as dictionarySchemaRelationUtils from '../utils/dictionarySchemaRelations.js';
 import * as dictionaryUtils from '../utils/dictionaryUtils.js';
 import * as errorUtils from '../utils/errors.js';
-import * as schemaUtils from '../utils/schemas.js';
 import * as submissionUtils from '../utils/submissionUtils.js';
 import * as submittedDataUtils from '../utils/submittedDataUtils.js';
 import * as typeUtils from '../utils/types.js';
@@ -109,7 +108,6 @@ const provider = (configData: AppConfig, options?: ProviderOptions) => {
 			dictionarySchemaRelations: dictionarySchemaRelationUtils,
 			dictionary: dictionaryUtils,
 			errors: errorUtils,
-			schema: schemaUtils,
 			submission: submissionUtils,
 			submittedData: submittedDataUtils,
 			type: typeUtils,

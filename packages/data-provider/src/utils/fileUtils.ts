@@ -12,12 +12,10 @@ import {
 	type UnprocessedDataRecord,
 } from '@overture-stack/lectern-client';
 
+import { SUPPORTED_FILE_EXTENSIONS, type SupportedFileExtension } from '../schemas/common.js';
 import { getSubmittedFileType } from '../services/submission/submissionFile.js';
 import { failure, type Result, success } from './result.js';
 import { BATCH_ERROR_TYPE, type BatchError } from './types.js';
-
-export const SUPPORTED_FILE_EXTENSIONS = z.enum(['tsv', 'csv']);
-export type SupportedFileExtension = z.infer<typeof SUPPORTED_FILE_EXTENSIONS>;
 
 export const columnSeparatorValue = {
 	tsv: '\t',

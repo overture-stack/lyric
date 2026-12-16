@@ -8,52 +8,43 @@ import {
 	type Schema,
 } from '@overture-stack/lectern-client';
 import {
-	type Category,
 	type DataDiff,
-	type Dictionary,
 	NewSubmittedData,
 	type SubmissionDeleteData,
 	type SubmissionUpdateData,
 	type SubmittedData,
 } from '@overture-stack/lyric-data-model/models';
 
+import type { CategorySummary, DictionarySummary, PaginatedResponse, SortKey } from '../schemas/common.js';
+import type { SubmissionFileSummary, SubmissionSortField, SubmissionStatus } from '../schemas/submission.js';
+
+export type {
+	CategorySummary,
+	DictionarySummary,
+	PaginatedResponse,
+	PaginationMetadata,
+	SortKey,
+} from '../schemas/common.js';
+export {
+	ACTIVE_SUBMISSION_STATUS,
+	type ActiveSubmissionStatus,
+	BATCH_ERROR_TYPE,
+	type BatchError,
+	type BatchErrorType,
+	type CommitSubmissionResult,
+	type DeleteSubmissionResult,
+	type DeleteSubmittedDataResult,
+	SUBMISSION_SORT_FIELD,
+	SUBMISSION_STATUS,
+	type SubmissionDataSummary,
+	type SubmissionRecordResponse,
+	type SubmissionSortField,
+	type SubmissionStatus,
+	type SubmitDataResult,
+	type SubmitFileResult,
+} from '../schemas/submission.js';
+
 export type ObjectValues<T> = T[keyof T];
-
-/**
- * Enum matching Submission status in database
- */
-export const SUBMISSION_STATUS = {
-	OPEN: 'OPEN',
-	VALIDATING: 'VALIDATING',
-	VALID: 'VALID',
-	INVALID: 'INVALID',
-	CLOSED: 'CLOSED',
-	COMMITTING: 'COMMITTING',
-	COMMITTED: 'COMMITTED',
-} as const;
-export type SubmissionStatus = ObjectValues<typeof SUBMISSION_STATUS>;
-
-/**
- * Submission fields a list of Submissions can be sorted by, named as in the `sort` query parameter.
- */
-export const SUBMISSION_SORT_FIELD = zod.enum([
-	'createdAt',
-	'createdBy',
-	'id',
-	'organization',
-	'status',
-	'updatedAt',
-	'updatedBy',
-]);
-export type SubmissionSortField = zod.infer<typeof SUBMISSION_SORT_FIELD>;
-
-/**
- * One key of a sort order. In a list of keys, each key only orders the items the keys before it consider equal.
- */
-export type SortKey<Field extends string> = {
-	direction: 'asc' | 'desc';
-	field: Field;
-};
 
 /**
  * Filters for listing the Submissions of a category. An absent or empty filter matches every Submission.
@@ -137,60 +128,9 @@ export type AuditFilterOptions = PaginationOptions & {
 };
 
 /**
- * Enum used in the Reponse on Create new Submissions
- */
-export const ACTIVE_SUBMISSION_STATUS = {
-	INVALID_SUBMISSION: 'INVALID_SUBMISSION',
-	PARTIAL_SUBMISSION: 'PARTIAL_SUBMISSION',
-	PROCESSING: 'PROCESSING',
-} as const;
-export type ActiveSubmissionStatus = ObjectValues<typeof ACTIVE_SUBMISSION_STATUS>;
-
-/**
- * Used as a Response type for submitting data
- */
-export interface SubmitDataResult {
-	submissionId?: number;
-	status: ActiveSubmissionStatus;
-	description: string;
-}
-/**
- * Used as a Response type for submitting data via file upload
- */
-export interface SubmitFileResult extends SubmitDataResult {
-	batchErrors: BatchError[];
-	fileResults: import('./submissionUtils.js').FileParseResult[];
-	inProcessEntities: string[];
-}
-
-/**
  * Map of entity name to the file and schema that were resolved for that entity during submission
  */
 export type FileSchemaMap = Record<string, { files: Express.Multer.File[]; schema: Schema }>;
-
-/**
- * Response type on Commit Active Submission (Commit endpoint)
- */
-export type CommitSubmissionResult = {
-	status: string;
-	dictionary: DictionarySummary;
-	processedEntities: string[];
-};
-
-export type DictionarySummary = Pick<Dictionary, 'name' | 'version'>;
-
-/**
- * Compact category identity: attached to submission-shaped responses, and used standalone by
- * `GET /category` and the alias assign/unassign endpoints. `alias` is `undefined` (never
- * `null`) when absent, distinct from `Category.alias`'s raw DB shape.
- */
-export type CategorySummary = Pick<Category, 'id' | 'name'> & { alias?: string };
-
-export type DeleteSubmissionResult = {
-	status: string;
-	description: string;
-	submissionId: number;
-};
 
 /**
  * Response type on Register new Dictionary
@@ -212,27 +152,11 @@ export type { Schema, SchemasDictionary };
 export const KAFKA_ACTION = zod.enum(['delete', 'insert', 'update']);
 export type KafkaAction = zod.infer<typeof KAFKA_ACTION>;
 
-/**
- * File upload validation error types
- */
-export const BATCH_ERROR_TYPE = {
-	FILE_READ_ERROR: 'FILE_READ_ERROR',
-	INVALID_FILE_EXTENSION: 'INVALID_FILE_EXTENSION',
-	TSV_PARSING_FAILED: 'TSV_PARSING_FAILED',
-	INVALID_FILE_NAME: 'INVALID_FILE_NAME',
-	MULTIPLE_TYPED_FILES: 'MULTIPLE_TYPED_FILES',
-	UNRECOGNIZED_HEADER: 'UNRECOGNIZED_HEADER',
-	MISSING_REQUIRED_HEADER: 'MISSING_REQUIRED_HEADER',
-	INCORRECT_SECTION: 'INCORRECT_SECTION',
-} as const;
+export type DataInsertsSubmissionSummary = SubmissionFileSummary;
 
-export type BatchErrorType = ObjectValues<typeof BATCH_ERROR_TYPE>;
+export type DataUpdatesSubmissionSummary = SubmissionFileSummary;
 
-export type BatchError = {
-	message: string;
-	type: BatchErrorType;
-	batchName: string;
-};
+export type DataDeletesSubmissionSummary = SubmissionFileSummary;
 
 export interface ValidateFilesParams {
 	categoryId: number;
@@ -270,36 +194,6 @@ export type EntityData = Record<string, DataRecord[]>;
 export type GroupedDataSubmission = {
 	submittedDataByEntityName: Record<string, Array<NewSubmittedData | SubmittedData>>;
 	schemaDataByEntityName: Record<string, DataRecord[]>;
-};
-
-export type DataInsertsSubmissionSummary = {
-	batchName: string;
-	errors: number;
-	fileId: number;
-	isSystemGenerated: boolean;
-	recordsCount: number;
-};
-
-export type DataUpdatesSubmissionSummary = {
-	batchName: string;
-	errors: number;
-	fileId: number;
-	isSystemGenerated: boolean;
-	recordsCount: number;
-};
-
-export type DataDeletesSubmissionSummary = {
-	batchName: string;
-	errors: number;
-	fileId: number;
-	isSystemGenerated: boolean;
-	recordsCount: number;
-};
-
-export type SubmissionDataSummary = {
-	inserts?: Record<string, DataInsertsSubmissionSummary[]>;
-	updates?: Record<string, DataUpdatesSubmissionSummary[]>;
-	deletes?: Record<string, DataDeletesSubmissionSummary[]>;
 };
 
 /**
@@ -366,24 +260,6 @@ export type ResultOnCommit = {
 export type PaginationOptions = {
 	page: number;
 	pageSize: number;
-};
-
-/**
- * Pagination Summary Information
- * Provides details about the result of pagination
- *
- * Pages are 1-indexed, so the first page of results is page 1.
- */
-export type PaginationMetadata = {
-	currentPage: number;
-	pageSize: number;
-	totalPages: number;
-	totalRecords: number;
-};
-
-export type PaginatedResponse<T> = {
-	pagination: PaginationMetadata;
-	records: T[];
 };
 
 /**

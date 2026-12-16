@@ -4,6 +4,17 @@
 	"description": "Data Submission system",
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./schemas": {
+			"types": "./dist/src/schemasExports.d.ts",
+			"default": "./dist/src/schemasExports.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"engines": {
 		"node": ">=20.0.0"
 	},

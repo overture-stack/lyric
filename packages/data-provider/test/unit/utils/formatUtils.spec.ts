@@ -6,11 +6,10 @@ import {
 	convertRecordToString,
 	isArrayWithValues,
 	isEmptyString,
-	isValidDateFormat,
-	isValidIdNumber,
 	notEmpty,
 	uniqueCharacters,
 } from '../../../src/utils/formatUtils.js';
+import { isValidDateFormat, isValidIdNumber } from '../../../src/utils/formatValidation.js';
 
 describe('Format Utils', () => {
 	describe('Wrap any value into array', () => {
