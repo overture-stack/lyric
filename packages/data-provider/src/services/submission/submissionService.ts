@@ -8,14 +8,17 @@ import createSubmissionRepository from '../../repository/activeSubmissionReposit
 import createCategoryRepository from '../../repository/categoryRepository.js';
 import createDictionaryRepository from '../../repository/dictionaryRepository.js';
 import createSubmissionFilesRepository from '../../repository/submissionFilesRepository.js';
-import createSubmissionRecordsRepository, {
-	type SubmissionRecordWithEntityName,
-} from '../../repository/submissionRecordsRepository.js';
+import createSubmissionRecordsRepository from '../../repository/submissionRecordsRepository.js';
 import createSubmittedDataRepository from '../../repository/submittedRepository.js';
+import type {
+	FilenameEntityPair,
+	SubmissionErrorsSummary,
+	SubmissionRecordResponse,
+	SubmissionSummaryResponse,
+} from '../../schemas/submission.js';
 import { getSchemaByName } from '../../utils/dictionaryUtils.js';
 import { BadRequest, InternalServerError, NotFound, StatusConflict } from '../../utils/errors.js';
 import type { PaginatedResult } from '../../utils/result.js';
-import type { FilenameEntityPair } from '../../utils/schemas.js';
 import {
 	buildSubmissionFileData,
 	isSubmissionUpdateData,
@@ -23,11 +26,10 @@ import {
 } from '../../utils/submissionFileDownload.js';
 import {
 	buildDataSummary,
+	createSubmissionRecordResponse,
 	createSubmissionSummaryResponse,
-	type SubmissionSummaryResponse,
 } from '../../utils/submissionResponseParser.js';
 import type {
-	SubmissionErrorsSummary,
 	SubmissionFileErrorReport,
 	SubmissionRecordActionType,
 	SubmissionRecordFieldError,
@@ -337,7 +339,7 @@ const submissionService = (dependencies: BaseDependencies) => {
 	 * @param submissionId - The submission ID.
 	 * @returns The submission summary, or `undefined` if the submission does not exist.
 	 */
-	const getSubmissionById = async (submissionId: number) => {
+	const getSubmissionById = async (submissionId: number): Promise<SubmissionSummaryResponse | undefined> => {
 		const submission = await submissionRepository.getSubmissionById(submissionId);
 		if (_.isEmpty(submission)) {
 			return;
@@ -373,7 +375,7 @@ const submissionService = (dependencies: BaseDependencies) => {
 		submissionId: number;
 		paginationOptions: PaginationOptions;
 		filterOptions: { entityNames: string[]; actionTypes: SubmissionRecordActionType[]; fileId?: number };
-	}): Promise<PaginatedResponse<SubmissionRecordWithEntityName>> => {
+	}): Promise<PaginatedResponse<SubmissionRecordResponse>> => {
 		const submission = await submissionRepository.getSubmissionById(submissionId);
 		if (!submission) {
 			throw new BadRequest(`Submission '${submissionId}' not found`);
@@ -410,7 +412,10 @@ const submissionService = (dependencies: BaseDependencies) => {
 			filterOptions,
 		);
 
-		return submissionRecords;
+		return {
+			pagination: submissionRecords.pagination,
+			records: submissionRecords.records.map(createSubmissionRecordResponse),
+		};
 	};
 
 	/**

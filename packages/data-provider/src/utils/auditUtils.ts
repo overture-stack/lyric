@@ -31,16 +31,15 @@ export const convertToAuditEvent = (value: string): AuditAction | undefined => {
 };
 
 /**
- * Parsing function to map Audit data fields
- * @param {AuditRepositoryRecord[]} data
- * @returns {AuditDataResponse[]}
+ * Converts audit records, as read from the database, to their form in API responses. `dataDiff` and `errors` are left
+ * out of a result when the record holds `null` for them.
  */
 export const parseAuditRecords = (data: AuditRepositoryRecord[]): AuditDataResponse[] => {
 	return data.map((record) => ({
 		entityName: record.entityName,
 		event: record.action,
-		errors: record.errors,
-		dataDiff: record.dataDiff,
+		errors: record.errors ?? undefined,
+		dataDiff: record.dataDiff ?? undefined,
 		newIsValid: record.newDataIsValid,
 		oldIsValid: record.oldDataIsValid,
 		organization: _.toString(record.organization),

@@ -3,12 +3,12 @@ import assert from 'node:assert';
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 
+import type { FilenameEntityPair } from '../../../../src/schemas/submission.js';
 import {
 	getSubmittedFileEntity,
 	getSubmittedFileType,
 	SUBMITTED_FILE_ERROR_CODES,
 } from '../../../../src/services/submission/submissionFile.js';
-import type { FilenameEntityPair } from '../../../../src/utils/schemas.js';
 import { createMulterFile } from '../../../fixtures/createMulterFile.js';
 import { dictionarySportsData } from '../../../fixtures/dictionarySchemasTestData.js';
 

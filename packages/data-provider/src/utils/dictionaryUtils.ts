@@ -1,5 +1,6 @@
 import { Dictionary as SchemasDictionary, type Schema } from '@overture-stack/lectern-client';
 
+import type { DictionaryResponse } from '../schemas/dictionary.js';
 import type { FieldNamesByPriorityMap } from './types.js';
 
 /**
@@ -36,3 +37,18 @@ export const getSchemaFieldNames = (schema: Schema): FieldNamesByPriorityMap => 
 };
 
 export { SchemasDictionary };
+
+/**
+ * Converts a dictionary, as returned by the schema service, to its form in API responses. Only the fields lectern
+ * defines for a dictionary are kept; fields the schema service adds, such as its database ID and timestamps, are left
+ * out.
+ */
+export const createDictionaryResponse = (dictionary: SchemasDictionary): DictionaryResponse => ({
+	name: dictionary.name,
+	description: dictionary.description,
+	displayName: dictionary.displayName,
+	meta: dictionary.meta,
+	references: dictionary.references,
+	schemas: dictionary.schemas,
+	version: dictionary.version,
+});

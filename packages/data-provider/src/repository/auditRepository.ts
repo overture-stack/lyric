@@ -5,7 +5,8 @@ import { auditSubmittedData } from '@overture-stack/lyric-data-model/models';
 import { BaseDependencies } from '../config/config.js';
 import { convertToAuditEvent } from '../utils/auditUtils.js';
 import { ServiceUnavailable } from '../utils/errors.js';
-import { isEmptyString, isValidDateFormat } from '../utils/formatUtils.js';
+import { isEmptyString } from '../utils/formatUtils.js';
+import { isValidDateFormat } from '../utils/formatValidation.js';
 import { AuditFilterOptions, AuditRepositoryRecord } from '../utils/types.js';
 
 const repository = (dependencies: BaseDependencies) => {

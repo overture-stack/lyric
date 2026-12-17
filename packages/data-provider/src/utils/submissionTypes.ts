@@ -68,12 +68,6 @@ export type SubmissionErrorFieldReasonCount = {
 	rowNumbers: number[];
 };
 
-export type SubmissionErrorsSummary = {
-	/** Number of Submission Records for the file that have at least one error. */
-	recordsWithErrors: number;
-	errorsByFieldAndReason: SubmissionErrorFieldReasonCount[];
-};
-
 /** The validation errors of one file of a Submission, along with the entity the file was submitted for. */
 export type SubmissionFileErrorReport = {
 	fileId: number;

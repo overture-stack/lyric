@@ -6,7 +6,8 @@ import type {
 } from '@overture-stack/lyric-data-model/models';
 
 import type { SubmissionRecordWithEntityName } from '../repository/submissionRecordsRepository.js';
-import { columnSeparatorValue, type SupportedFileExtension } from './fileUtils.js';
+import type { SupportedFileExtension } from '../schemas/common.js';
+import { columnSeparatorValue } from './fileUtils.js';
 import { updateEntityData } from './submittedDataUtils.js';
 
 // Lectern splits array values on this delimiter when a field doesn't define its own

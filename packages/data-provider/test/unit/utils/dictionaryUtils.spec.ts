@@ -3,7 +3,13 @@ import { describe, it } from 'mocha';
 
 import type { Schema } from '@overture-stack/lectern-client';
 
-import { getSchemaByName, getSchemaFieldNames, type SchemasDictionary } from '../../../src/utils/dictionaryUtils.js';
+import { dictionaryResponseSchema } from '../../../src/schemas/dictionary.js';
+import {
+	createDictionaryResponse,
+	getSchemaByName,
+	getSchemaFieldNames,
+	type SchemasDictionary,
+} from '../../../src/utils/dictionaryUtils.js';
 import { dictionarySportsData } from '../../fixtures/dictionarySchemasTestData.js';
 
 describe('Dictionary Utils', () => {
@@ -204,6 +210,29 @@ describe('Dictionary Utils', () => {
 		it('should return undefined if schema is not found', () => {
 			const schemaFound = getSchemaByName('samples', dictionary);
 			expect(schemaFound).eql(undefined);
+		});
+	});
+
+	describe('createDictionaryResponse', () => {
+		it('should keep only the fields lectern defines for a dictionary', () => {
+			const dictionary: SchemasDictionary = {
+				name: 'sports',
+				version: '1.0',
+				description: 'Sports dictionary',
+				schemas: dictionarySportsData,
+			};
+			// Fields the schema service adds to the dictionaries it returns
+			const schemaServiceDictionary = {
+				...dictionary,
+				_id: '6650a1b2c3d4e5f6a7b8c9d0',
+				createdAt: '2026-01-01T00:00:00.000Z',
+				updatedAt: '2026-01-02T00:00:00.000Z',
+			};
+
+			const response = createDictionaryResponse(schemaServiceDictionary);
+
+			expect(JSON.parse(JSON.stringify(response))).to.eql(dictionary);
+			expect(dictionaryResponseSchema.safeParse(response).success).to.be.true;
 		});
 	});
 });

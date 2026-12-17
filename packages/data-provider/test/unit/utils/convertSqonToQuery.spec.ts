@@ -4,7 +4,8 @@ import { describe, it } from 'mocha';
 
 import { SQON } from '@overture-stack/sqon-builder';
 
-import { convertSqonToQuery, parseSQON } from '../../../src/utils/convertSqonToQuery.js';
+import { convertSqonToQuery } from '../../../src/utils/convertSqonToQuery.js';
+import { parseSQON } from '../../../src/utils/parseSQON.js';
 
 const dialect = new PgDialect();
 

@@ -1,5 +1,7 @@
 import * as lodash from 'lodash-es';
 
+import { isNumber } from './formatValidation.js';
+
 export const isEmptyString = (value: unknown) => {
 	return value == null || (typeof value === 'string' && value.trim().length === 0);
 };
@@ -17,10 +19,6 @@ export function notEmpty<TValue>(value: TValue | null | undefined): value is TVa
 	return (isNumber(value) && !isNaN(value)) || !lodash.isEmpty(value);
 }
 
-export function isNumber(value: unknown): value is number {
-	return typeof value === 'number';
-}
-
 export function uniqueCharacters(value: string): string {
 	if (isEmptyString(value)) {
 		return '';
@@ -33,49 +31,6 @@ export function uniqueCharacters(value: string): string {
 
 	// join array to make it string
 	return arrayCharacters.join('');
-}
-
-/**
- * Function that returns true if input is a valid number greater than zero.
- * Otherwise it returns false
- * @param {unknown} value
- * @returns {boolean}
- */
-export function isValidIdNumber(value: unknown): boolean {
-	return isNumber(value) && !isNaN(value) && value > 0 && value < Number.MAX_VALUE;
-}
-
-/**
- * Checks if a string is safe as a category alias: a non-empty URL-safe slug (letters, numbers,
- * hyphens, underscores, periods). A value that is *only* digits (e.g. `"5"`) is rejected, since
- * category ids are whole numbers and an alias must never be able to collide with one, now or once
- * the id sequence catches up to it. A value containing any other character, including a decimal
- * point (e.g. `"2.5"`, `"v5"`, `"5-donor"`), can never be mistaken for an id and is allowed,
- * including a data version label.
- * @param {string} value
- * @returns {boolean}
- */
-export function isValidCategoryAlias(value: string): boolean {
-	if (/^\d+$/.test(value)) {
-		return false;
-	}
-	return /^[A-Za-z0-9_.-]+$/.test(value);
-}
-
-/**
- * Checks if a given string is a valid date format.
- *
- * This function attempts to parse the input string into a timestamp.
- * If the parsing is successful and the result is a valid date, it returns `true`.
- * Otherwise, it returns `false`.
- *
- * @param {string} value
- * @returns {boolean}
- */
-export function isValidDateFormat(value: string): boolean {
-	const timestamp = Date.parse(value);
-
-	return !isNaN(timestamp);
 }
 
 /**

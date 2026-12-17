@@ -47,6 +47,73 @@ await repositories.submittedData.getSubmittedDataFiltered(categoryId, organizati
 
 ## Upgrading from 0.22.x
 
+<a id="package-entry-points"></a>
+
+### The package can be imported only through its entry points
+
+**What changed.** `package.json` now lists the package's entry points in `exports`:
+
+- `@overture-stack/lyric`: the provider, routers, middleware and utilities, as before.
+- `@overture-stack/lyric/schemas`: new. The zod schemas of the requests and responses of Lyric's routes, with the TypeScript types inferred from them. It imports nothing at runtime other than `zod`, so a browser application can use it.
+
+Node and TypeScript refuse any other path into the package, such as `@overture-stack/lyric/dist/src/utils/types.js`.
+
+**Who is affected.** Code importing a file inside the package's `dist/` folder, and TypeScript projects whose `moduleResolution` is `node` or `node10`, which ignore `exports` and can't find `@overture-stack/lyric/schemas`.
+
+**How to tell.** Node fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`, or TypeScript reports that it cannot find the module.
+
+**What to do.** Import from one of the two entry points. Set `moduleResolution` to `node16`, `nodenext` or `bundler` to use `@overture-stack/lyric/schemas` from TypeScript.
+
+<a id="removed-utils-schema"></a>
+
+### `provider().utils.schema` is removed
+
+**What changed.** The provider no longer exposes the request validation of Lyric's routes as `utils.schema`. The schemas of each route's body, query and path parameters are published at `@overture-stack/lyric/schemas` instead, as plain zod schemas rather than objects grouping a route's schemas under `body`, `query` and `pathParams`.
+
+**Who is affected.** Code reading `provider().utils.schema`.
+
+**How to tell.** `provider().utils.schema` is `undefined`, and TypeScript reports that `schema` does not exist on `utils`.
+
+**What to do.** Import the schemas from `@overture-stack/lyric/schemas`.
+
+<a id="submission-response-types"></a>
+
+### Responses match published schemas
+
+**What changed.** Each JSON response of Lyric's routes now has a schema in `@overture-stack/lyric/schemas`, and these responses changed to match:
+
+- `DELETE /submission/category/:categoryId/data/:systemId` returns `submissionId` as a number rather than a string, as every other submission route does.
+- `GET /submission/:submissionId/data` leaves out a record's `errors`, `lineNumber` and `parentRecordId` when they have no value, rather than sending `null`.
+- `GET /audit/category/:categoryId/organization/:organization` leaves out an event's `dataDiff` and `errors` when they have no value, rather than sending `null`.
+- `GET /migration/:migrationId` and `GET /migration/category/:categoryId` leave out a migration's `fromDictionary`, `toDictionary`, `createdAt`, `createdBy`, `updatedAt` and `updatedBy` when they have no value, rather than sending `null`.
+- `GET /migration/:migrationId/records` leaves out a record's `dataDiff`, `errors`, `createdAt` and `createdBy` when they have no value, rather than sending `null`.
+- `GET /dictionary/category/:categoryId` sends only the fields lectern defines for a dictionary. The schema service's `_id`, `createdAt` and `updatedAt` are no longer sent.
+
+The TypeScript types of these responses are inferred from the schemas, and keep their names. Some are narrower than before:
+
+- `status` of `PUT /submission/category/:categoryId/data` and of `CommitSubmissionResult` is an `ActiveSubmissionStatus` rather than any string, and `description` of the `PUT` response is always present.
+- `status` of `DeleteSubmissionResult` is a `SubmissionStatus` rather than any string.
+- `dataDiff` and `errors` of `AuditDataResponse` and `MigrationAuditRecord` are optional rather than nullable, and the dates of `MigrationAuditRecord` are strings rather than `Date`s.
+- `SubmitDataResult`, `SubmitFileResult` and `DataRecordNested` are type aliases rather than interfaces, so they can't be extended by declaration merging.
+
+**Who is affected.** Clients reading `submissionId` from a delete by system ID; comparing any of the fields listed above to `null`; or reading `_id`, `createdAt` or `updatedAt` from a dictionary. TypeScript code relying on the wider types.
+
+**How to tell.** A strict comparison such as `submissionId === '12'`, `record.errors === null` or `event.dataDiff === null` no longer matches.
+
+**What to do.** Read `submissionId` as a number, and treat an absent field as no value. To read a dictionary's storage fields, request it from the schema service.
+
+<a id="dictionary-category-validation"></a>
+
+### `GET /dictionary/category/:categoryId` validates the category ID
+
+**What changed.** The category ID or alias in the path is validated as on every other route that takes one. A value that is neither a whole number nor a valid alias is answered with `400` rather than `404`.
+
+**Who is affected.** Clients treating a `404` from this route as "no such category" for any value.
+
+**How to tell.** A request such as `GET /dictionary/category/a%20b` returns `400`.
+
+**What to do.** Treat `400` as an invalid category ID, and `404` as a valid one that matches no category.
+
 <a id="worker-pool-max-workers"></a>
 
 ### The worker pool runs at most one worker by default
@@ -89,13 +156,13 @@ A request matching no Lyric route passes through a Lyric router without being au
 
 **What changed.** These errors are answered with the status they describe:
 
-| Error | Status |
-|---|---|
-| A JSON body over body-parser's limit | `413` |
-| A malformed JSON body | `400` |
-| Any other error carrying a client error status, such as a route parameter Express can't decode | That status |
-| An upload exceeding one of multer's limits, such as `fileSize`, once converted by `convertUploadErrors` | `413` |
-| An upload refused by multer for any other reason, such as a file in an unexpected field, once converted by `convertUploadErrors` | `400` |
+| Error                                                                                                                            | Status      |
+| -------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| A JSON body over body-parser's limit                                                                                             | `413`       |
+| A malformed JSON body                                                                                                            | `400`       |
+| Any other error carrying a client error status, such as a route parameter Express can't decode                                   | That status |
+| An upload exceeding one of multer's limits, such as `fileSize`, once converted by `convertUploadErrors`                          | `413`       |
+| An upload refused by multer for any other reason, such as a file in an unexpected field, once converted by `convertUploadErrors` | `400`       |
 
 `convertUploadErrors` converts multer's refusals into Lyric errors before `errorHandler` answers them. Lyric's submission router mounts it for its own uploads, and Lyric exports it for upload routes of your own.
 

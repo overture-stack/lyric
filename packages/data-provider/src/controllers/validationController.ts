@@ -1,4 +1,7 @@
+import type { Response } from 'express';
+
 import { BaseDependencies, type ValidatorConfig } from '../config/config.js';
+import type { RecordExistsResponse } from '../schemas/validation.js';
 import validationService from '../services/validationService.js';
 import { BadRequest, NotFound } from '../utils/errors.js';
 import { validateRequest } from '../utils/requestValidation.js';
@@ -18,7 +21,7 @@ const controller = ({
 	const validationSvc = validationService(baseDependencies);
 
 	return {
-		existsRecord: validateRequest(validationRequestSchema, async (req, res, next) => {
+		existsRecord: validateRequest(validationRequestSchema, async (req, res: Response<RecordExistsResponse>, next) => {
 			try {
 				const { categoryId, entityName } = req.params;
 				const { organization, value } = req.query;

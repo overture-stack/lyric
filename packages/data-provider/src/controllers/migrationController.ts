@@ -1,7 +1,11 @@
+import type { Response } from 'express';
+
 import { BaseDependencies } from '../config/config.js';
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../config/pagination.js';
 import createCategoryService from '../services/categoryService.js';
 import createMigrationService from '../services/migrationService.js';
+import type { PaginatedResponse } from '../schemas/common.js';
+import type { MigrationAuditRecord, MigrationSummaryResponse } from '../schemas/migration.js';
 import { NotFound } from '../utils/errors.js';
 import { formatMigrationSummary } from '../utils/migrationResponseFormatter.js';
 import { validateRequest } from '../utils/requestValidation.js';
@@ -18,7 +22,7 @@ const controller = (dependencies: BaseDependencies) => {
 	const LOG_MODULE = 'MIGRATION_CONTROLLER';
 
 	return {
-		getMigrationById: validateRequest(migrationByIdRequestSchema, async (req, res, next) => {
+		getMigrationById: validateRequest(migrationByIdRequestSchema, async (req, res: Response<MigrationSummaryResponse>, next) => {
 			try {
 				const migrationId = Number(req.params.migrationId);
 
@@ -36,7 +40,7 @@ const controller = (dependencies: BaseDependencies) => {
 				next(error);
 			}
 		}),
-		getMigrationsByCategoryId: validateRequest(migrationsByCategoryIdRequestSchema, async (req, res, next) => {
+		getMigrationsByCategoryId: validateRequest(migrationsByCategoryIdRequestSchema, async (req, res: Response<PaginatedResponse<MigrationSummaryResponse>>, next) => {
 			try {
 				const categoryIdOrAlias = req.params.categoryId;
 				const page = parseInt(String(req.query.page)) || DEFAULT_PAGE;
@@ -71,7 +75,7 @@ const controller = (dependencies: BaseDependencies) => {
 				next(error);
 			}
 		}),
-		getMigrationRecords: validateRequest(migrationDataRequestSchema, async (req, res, next) => {
+		getMigrationRecords: validateRequest(migrationDataRequestSchema, async (req, res: Response<PaginatedResponse<MigrationAuditRecord>>, next) => {
 			try {
 				const migrationId = Number(req.params.migrationId);
 

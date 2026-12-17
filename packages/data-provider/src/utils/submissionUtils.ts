@@ -19,13 +19,13 @@ import {
 } from '@overture-stack/lyric-data-model/models';
 
 import type { SubmissionRecordWithEntityName } from '../repository/submissionRecordsRepository.js';
+import type { FilenameEntityPair } from '../schemas/submission.js';
 import { getSubmittedFileEntity } from '../services/submission/submissionFile.js';
 import { isSubmissionActionTypeValid } from './auditUtils.js';
 import type { SchemaChildNode } from './dictionarySchemaRelations.js';
 import { getSchemaFieldNames } from './dictionaryUtils.js';
 import { type ParsedRecordWithLineNumber, readHeaders, readTextFile } from './fileUtils.js';
 import { asArray } from './formatUtils.js';
-import type { FilenameEntityPair } from './schemas.js';
 import {
 	createSubmissionInsertRecords,
 	createSubmissionUpdateRecords,

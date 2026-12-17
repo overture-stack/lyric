@@ -1,8 +1,8 @@
 import { type Schema } from '@overture-stack/lectern-client';
 
-import { SUPPORTED_FILE_EXTENSIONS, type SupportedFileExtension } from '../../utils/fileUtils.js';
+import { SUPPORTED_FILE_EXTENSIONS, type SupportedFileExtension } from '../../schemas/common.js';
+import type { FilenameEntityPair } from '../../schemas/submission.js';
 import { failure, type Result, success } from '../../utils/result.js';
-import type { FilenameEntityPair } from '../../utils/schemas.js';
 import type { ObjectValues } from '../../utils/types.js';
 
 export const SUBMITTED_FILE_ERROR_CODES = {

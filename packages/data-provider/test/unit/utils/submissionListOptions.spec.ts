@@ -1,11 +1,8 @@
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 
-import {
-	buildSubmissionListOptions,
-	DEFAULT_SUBMISSION_SORT,
-	parseSubmissionSort,
-} from '../../../src/utils/submissionListOptions.js';
+import { parseSubmissionSort } from '../../../src/schemas/submission.js';
+import { buildSubmissionListOptions, DEFAULT_SUBMISSION_SORT } from '../../../src/utils/submissionListOptions.js';
 import { SUBMISSION_STATUS } from '../../../src/utils/types.js';
 
 describe('Submission list options', () => {

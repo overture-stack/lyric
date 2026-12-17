@@ -5,7 +5,7 @@ import { Category, Dictionary, dictionaryCategories, NewCategory } from '@overtu
 
 import { BaseDependencies } from '../config/config.js';
 import { ServiceUnavailable, StatusConflict } from '../utils/errors.js';
-import { isValidIdNumber } from '../utils/formatUtils.js';
+import { isValidIdNumber } from '../utils/formatValidation.js';
 
 // Postgres' unique_violation code, via the `pg` driver's `.code` field. A race between an
 // app-level uniqueness check and the write can still surface here, handled as 409, not 503.

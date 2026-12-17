@@ -6,7 +6,7 @@ import {
 	formatMigrationSummary,
 	type MigrationSummary,
 } from '../../../src/utils/migrationResponseFormatter.js';
-import type { AuditRepositoryRecord, MigrationAuditRecord } from '../../../src/utils/types.js';
+import type { AuditRepositoryRecord } from '../../../src/utils/types.js';
 
 describe('Migration Utils', () => {
 	describe('formatMigrationSummary', () => {
@@ -54,16 +54,42 @@ describe('Migration Utils', () => {
 				invalidRecords: 2,
 				status: 'IN_PROGRESS',
 				retries: 1,
-				createdAt: now,
+				createdAt: now.toISOString(),
 				createdBy: 'test-user',
-				updatedAt: now,
+				updatedAt: now.toISOString(),
 				updatedBy: 'test-user',
+			});
+		});
+
+		it('should leave out the dictionaries, dates and users holding null', () => {
+			const migrationSummary: MigrationSummary = {
+				id: 10,
+				submissionId: 25,
+				status: 'COMPLETED',
+				retries: 0,
+				createdAt: null,
+				createdBy: null,
+				updatedAt: null,
+				updatedBy: null,
+				category: { id: 3, name: 'birds' },
+				fromDictionary: null,
+				toDictionary: null,
+			};
+
+			const result = formatMigrationSummary(migrationSummary);
+
+			expect(JSON.parse(JSON.stringify(result))).to.eql({
+				id: 10,
+				category: { id: 3, name: 'birds' },
+				submissionId: 25,
+				status: 'COMPLETED',
+				retries: 0,
 			});
 		});
 	});
 
 	describe('formatMigrationAuditRecord', () => {
-		it('should convert repository audit record to migration audit response shape', () => {
+		it('should convert the date to a string and leave out the values holding null', () => {
 			const now = new Date('2026-04-30T11:00:00.000Z');
 			const repositoryRecord: AuditRepositoryRecord = {
 				action: 'MIGRATION',
@@ -79,17 +105,15 @@ describe('Migration Utils', () => {
 				createdBy: 'test-user',
 			};
 
-			const result: MigrationAuditRecord = formatMigrationAuditRecord(repositoryRecord);
+			const result = formatMigrationAuditRecord(repositoryRecord);
 
-			expect(result).to.eql({
+			expect(JSON.parse(JSON.stringify(result))).to.eql({
 				entityName: 'sport',
-				dataDiff: null,
-				errors: null,
 				newDataIsValid: false,
 				oldDataIsValid: true,
 				organization: 'lyric-org',
 				systemId: 'sys-001',
-				createdAt: now,
+				createdAt: now.toISOString(),
 				createdBy: 'test-user',
 			});
 		});

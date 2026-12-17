@@ -28,8 +28,9 @@ import {
 } from '../../utils/submittedDataUtils.js';
 import {
 	ACTIVE_SUBMISSION_STATUS,
-	type ActiveSubmissionStatus,
+	type DeleteSubmittedDataResult,
 	PaginationOptions,
+	type SubmitDataResult,
 	SubmittedDataResponse,
 	VIEW_TYPE,
 	type ViewType,
@@ -59,12 +60,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 		categoryId: number,
 		systemId: string,
 		username: string,
-	): Promise<{
-		description: string;
-		inProcessEntities: string[];
-		status: ActiveSubmissionStatus;
-		submissionId?: string;
-	}> => {
+	): Promise<DeleteSubmittedDataResult> => {
 		const { getSubmittedDataBySystemId } = submittedDataRepo;
 		const { getActiveDictionaryByCategory } = categoryRepository(dependencies);
 		const { getOrCreateActiveSubmission } = submissionService(dependencies);
@@ -247,7 +243,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 				return {
 					status: ACTIVE_SUBMISSION_STATUS.PROCESSING,
 					description: 'All requested records are already staged for deletion on the Active Submission',
-					submissionId: activeSubmissionId.toString(),
+					submissionId: activeSubmissionId,
 					inProcessEntities: [],
 				};
 			}
@@ -270,7 +266,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 		return {
 			status: ACTIVE_SUBMISSION_STATUS.PROCESSING,
 			description: 'Submission data is being processed',
-			submissionId: activeSubmissionId.toString(),
+			submissionId: activeSubmissionId,
 			inProcessEntities: entitiesToProcess,
 		};
 	};
@@ -361,11 +357,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 		organization: string;
 		records: Record<string, unknown>[];
 		username: string;
-	}): Promise<{
-		description?: string;
-		submissionId?: number;
-		status: string;
-	}> => {
+	}): Promise<SubmitDataResult> => {
 		logger.info(
 			LOG_MODULE,
 			`Processing '${records.length}' records on category id '${categoryId}' organization '${organization}'`,

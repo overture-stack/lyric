@@ -1,8 +1,7 @@
 import { and, inArray, not, or, SQL, sql } from 'drizzle-orm';
 import * as _ from 'lodash-es';
-import { ZodError } from 'zod';
 
-import SQONBuilder, {
+import {
 	CombinationKeys,
 	CombinationOperator,
 	FilterOperator,
@@ -120,33 +119,4 @@ export const convertSqonToQuery = (sqon: Operator | undefined): SQL<unknown> | u
 	}
 
 	return iterateOperator(sqon);
-};
-
-/**
- * Given any input, attempt to parse it as a SQON.
- * An error will be thrown if the provided input is invalid.
- * @param {unknown} input
- * @returns SQONBuilder
- */
-export const parseSQON = (input: unknown): SQON | undefined => {
-	try {
-		// Given any input, attempt to parse it as a SQON.
-		// An error will be thrown if the provided input is invalid.
-		return SQONBuilder.default.from(input);
-	} catch (error: unknown) {
-		if (isZodError(error)) {
-			throw new BadRequest('Invalid SQON format', error.issues);
-		}
-	}
-};
-
-const isZodError = (error: unknown): error is ZodError => {
-	if (error instanceof ZodError) {
-		return true;
-	}
-
-	if (error && typeof error === 'object' && 'name' in error && error.name === 'ZodError') {
-		return true;
-	}
-	return false;
 };
