@@ -5,14 +5,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 type EntitySelectBoxType = {
 	defaultValue?: string;
 	dictionary: SchemasDictionary;
+	onValueChange?: (value: string) => void;
 	placeholder?: string;
 	disabled?: boolean;
 };
 
-// TODO: pass default value based off dictionary entity and submitted file name
 const EntitySelectBox = ({
 	defaultValue,
 	dictionary,
+	onValueChange,
 	placeholder = 'Select an entity...',
 	disabled = false,
 }: EntitySelectBoxType) => {
@@ -20,7 +21,7 @@ const EntitySelectBox = ({
 
 	return (
 		<div className="w-full pr-2">
-			<Select disabled={disabled} defaultValue={defaultValue}>
+			<Select disabled={disabled} defaultValue={defaultValue} onValueChange={onValueChange}>
 				<SelectTrigger className="w-full">
 					<SelectValue placeholder={placeholder} />
 				</SelectTrigger>

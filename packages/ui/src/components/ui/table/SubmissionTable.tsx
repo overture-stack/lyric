@@ -7,16 +7,14 @@ import {
 } from '@tanstack/react-table';
 import { cn } from 'cn';
 import { ArrowBigDown, ArrowBigRight } from 'lucide-react';
-import { Fragment, ReactNode, useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 
 import { SchemasDictionary, SubmissionSummaryResponse } from '@overture-stack/lyric';
 
 import { Button } from '../button.js';
-import DisplayRowAction from './components/DisplayRowAction.js';
-import DisplayRowStatus from './components/DisplayRowStatus.js';
-import EntitySelectBox from './components/EntitySelectBox.js';
 import { ErrorTable } from './components/ErrorSubTable.js';
-import { ApiHandlers, FileActionType, UPLOAD_COLUMN_NAMES, UploadSubmission } from './utils/types.js';
+import { transformDataToTableFormat, UploadTableRow } from './utils/helpers.js';
+import { ApiHandlers, FileActionType, UPLOAD_COLUMN_NAMES } from './utils/types.js';
 
 export const columnHelper = createColumnHelper<typeof features, UploadTableRow>();
 
@@ -24,51 +22,6 @@ const features = tableFeatures({
 	rowExpandingFeature,
 	expandedRowModel: createExpandedRowModel(),
 });
-
-/**
- *  Function to transform incoming data into a format usable by react table. This table should accomodate new submissions and in-progress submissions.
- *
- * @param dictionary dictionary submissionData is assoicated to
- * @param submissionData Incoming data format. NOTE: Likely to change based of new lyric api changes.
- * @param apiHandlers
- * @returns
- */
-const transformDataToTableFormat = (
-	dictionary: SchemasDictionary,
-	fileActions: FileActionType[],
-	apiHandlers: ApiHandlers,
-	submissionData?: SubmissionSummaryResponse,
-): UploadTableRow[] => {
-	const transformedActions = fileActions.map((currentAction) => ({
-		file: currentAction.fileName,
-		entity: EntitySelectBox({ dictionary, disabled: false }),
-		record: 0, // TODO: need a way to read rows in UI
-		status: 'Display Error', // TODO: Need to UI validate
-		action: DisplayRowAction(currentAction.fileName, 'VALIDATING', false, apiHandlers),
-	}));
-
-	if (submissionData === undefined) {
-		return transformedActions;
-	}
-
-	const inserts = submissionData.data.inserts;
-	if (!inserts) {
-		return [];
-	}
-	const disabled = submissionData.status === 'COMMITTING' || submissionData.status === 'VALIDATING';
-
-	const transformedSubmissionData = Object.entries(inserts).flatMap(([key, summaries]) =>
-		summaries.map((summary) => ({
-			file: summary.batchName,
-			entity: key,
-			record: summary.recordsCount,
-			status: DisplayRowStatus(submissionData.status, summary.errors), //TODO: Dynamicly change this action based of commit.action. API should return the error for this row, and display here
-			action: DisplayRowAction(summary.batchName, submissionData.status, disabled, apiHandlers),
-		})),
-	);
-	// Logic to map inserts errors to status
-	return [...transformedActions, ...transformedSubmissionData];
-};
 
 export interface SubmissionViewTableProps {
 	dictionary: SchemasDictionary;
@@ -81,8 +34,6 @@ export interface SubmissionViewTableProps {
 		recordRowStyles?: string | undefined;
 	};
 }
-
-type UploadTableRow = UploadSubmission & { action: string | ReactNode; expanded?: UploadTableRow[] };
 
 /**
  * Table to display the files AFTER it is sent to lyric. Errors are returned from lyric submission
