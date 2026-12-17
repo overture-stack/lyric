@@ -4,7 +4,7 @@ import { FILE_ACTION, FileActionType } from './utils/types.js';
 
 export type UseSubmissionFilesReturn = {
 	files: FileActionType[];
-	addFiles: (fileList: FileList | null) => void;
+	addFiles: (files: File[]) => void;
 	onFileActionsChange: (files: FileActionType[]) => void;
 };
 
@@ -24,20 +24,20 @@ export type UseSubmissionFilesReturn = {
  *       onFileActionsChange={onFileActionsChange}
  *       handlers={...}
  *     />
- *     <input type="file" onChange={(e) => addFiles(e.target.files)} />
+ *     <input type="file" onChange={(e) => addFiles(Array.from(e.target.files ?? []))} />
  *   </>
  * );
  */
 export function useSubmissionFiles(): UseSubmissionFilesReturn {
 	const [files, setFiles] = useState<FileActionType[]>([]);
 
-	const addFiles = (fileList: FileList | null) => {
-		if (!fileList || fileList.length === 0) {
+	const addFiles = (files: File[]) => {
+		if (files.length === 0) {
 			return;
 		}
 		setFiles((prev) => [
 			...prev,
-			...Array.from(fileList).map((file) => ({
+			...files.map((file) => ({
 				id: crypto.randomUUID(),
 				fileName: file.name,
 				action: FILE_ACTION.UPLOAD,

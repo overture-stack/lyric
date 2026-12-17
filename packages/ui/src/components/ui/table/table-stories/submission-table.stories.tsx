@@ -1,6 +1,7 @@
 import { Meta, StoryObj } from '@storybook/react';
 
 import { Button } from '../../button.js';
+import { Dropzone } from '../../dropzone/dropzone.js';
 import { SubmissionTable } from '../SubmissionTable.js';
 import { useSubmissionFiles } from '../useSubmissionFiles.js';
 import { testDictionary, validatedResponse } from '../utils/mock.js';
@@ -41,7 +42,18 @@ export const NewSubmissionControlled: Story = {
 						downloadErrorFileHandler,
 					}}
 				/>
-				<input type="file" onChange={(e) => addFiles(e.target.files)} accept="image/*,.pdf,.txt,.csv,.tsv" />
+				<Dropzone
+					buttonText="Add Files"
+					instructionsText="Drag and drop files here, or"
+					accept={{
+						'image/*': [],
+						'application/pdf': ['.pdf'],
+						'text/plain': ['.txt'],
+						'text/csv': ['.csv'],
+						'text/tab-separated-values': ['.tsv'],
+					}}
+					onDrop={(acceptedFiles) => addFiles(acceptedFiles)}
+				/>
 				<div className="w-30">
 					<Button onClick={() => console.log('validate---', files)}>Validate</Button>
 				</div>
@@ -78,7 +90,18 @@ export const WithExistingSubmissionControlled: Story = {
 						downloadErrorFileHandler,
 					}}
 				/>
-				<input type="file" onChange={(e) => addFiles(e.target.files)} accept="image/*,.pdf,.txt,.csv,.tsv" />
+				<Dropzone
+					buttonText="Add Files"
+					instructionsText="Drag and drop files here, or"
+					accept={{
+						'image/*': [],
+						'application/pdf': ['.pdf'],
+						'text/plain': ['.txt'],
+						'text/csv': ['.csv'],
+						'text/tab-separated-values': ['.tsv'],
+					}}
+					onDrop={(acceptedFiles) => addFiles(acceptedFiles)}
+				/>
 				<div className="w-30">
 					<Button onClick={() => console.log('validate---', files)}>Validate</Button>
 				</div>
