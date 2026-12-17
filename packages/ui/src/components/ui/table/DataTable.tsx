@@ -74,11 +74,9 @@ export function DataTable<TData extends object>({
 }: DataTableProps<TData>) {
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 	const [sorting, setSorting] = useState<SortingState>([]);
-	// Only one filter popover open at a time; tracks the column id or null.
 	const [openFilterColumn, setOpenFilterColumn] = useState<string | null>(null);
 
 	// Build a column helper typed to TData.
-	// createColumnHelper is cheap – useMemo prevents unnecessary recreation on rerenders.
 	const columnHelper = useMemo(() => createColumnHelper<typeof _tableFeatures, TData>(), []);
 
 	// Convert consumer-facing column definitions to react-table ColumnDefs.
@@ -140,7 +138,6 @@ export function DataTable<TData extends object>({
 		},
 	});
 
-	// Pre-build a lookup of columnId -> filterOptions for O(1) header render access.
 	const filterOptionsMap = useMemo(() => {
 		const map: Record<string, string[]> = {};
 		for (const col of userColumns) {
