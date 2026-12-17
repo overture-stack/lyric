@@ -1,18 +1,32 @@
 import { SchemasDictionary, SubmissionSummaryResponse } from '@overture-stack/lyric';
 
-export const validResponse = {
+export const validResponse: SubmissionSummaryResponse = {
 	id: 1,
 	data: {
 		inserts: {
-			treatment: {
-				batchName: 'treatment.tsv',
-				recordsCount: 3,
-			},
-			participant: {
-				batchName: 'participant.tsv',
-				recordsCount: 5,
-			},
+			treatment: [
+				{
+					batchName: 'treatment.tsv',
+					errors: 0,
+					fileId: 1,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+			],
+			participant: [
+				{
+					batchName: 'participant.tsv',
+					errors: 0,
+					fileId: 2,
+					isSystemGenerated: false,
+					recordsCount: 5,
+				},
+			],
 		},
+		updates: {},
+		deletes: {},
+		totalRecords: 8,
+		errors: 0,
 	},
 	dictionary: {
 		name: 'test_pcgl_schema',
@@ -21,46 +35,60 @@ export const validResponse = {
 	dictionaryCategory: {
 		id: 1,
 		name: 'TEST_CATEGORY_1',
-	},
-	errors: {
-		inserts: {
-			treatment: {
-				recordsCount: 3,
-			},
-			participant: {
-				recordsCount: 4,
-			},
-		},
 	},
 	organization: 'TEST_CATEGORY_1',
 	status: 'VALID',
-	createdAt: new Date(),
+	createdAt: '2026-12-14T18:17:21.527Z',
 	createdBy: '',
-	updatedAt: new Date(),
+	updatedAt: '2026-12-14T18:17:21.527Z',
 	updatedBy: '',
 };
 
-export const validatingResponse = {
+export const validatingResponse: SubmissionSummaryResponse = {
 	id: 1,
 	data: {
 		inserts: {
-			treatment: {
-				batchName: 'treatment.tsv',
-				recordsCount: 3,
-			},
-			participant: {
-				batchName: 'participant.tsv',
-				recordsCount: 5,
-			},
-			sociodemographic: {
-				batchName: 'sociodemographic.tsv',
-				recordsCount: 1,
-			},
-			measurement: {
-				batchName: 'diagnosis.tsv',
-				recordsCount: 1,
-			},
+			treatment: [
+				{
+					batchName: 'treatment.tsv',
+					errors: 0,
+					fileId: 1,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+			],
+			participant: [
+				{
+					batchName: 'participant.tsv',
+					errors: 0,
+					fileId: 2,
+					isSystemGenerated: false,
+					recordsCount: 5,
+				},
+			],
+			sociodemographic: [
+				{
+					batchName: 'sociodemographic.tsv',
+					errors: 0,
+					fileId: 3,
+					isSystemGenerated: false,
+					recordsCount: 1,
+				},
+			],
+			measurement: [
+				{
+					batchName: 'diagnosis.tsv',
+					errors: 0,
+					fileId: 4,
+					isSystemGenerated: false,
+					recordsCount: 1,
+				},
+			],
 		},
+		updates: {},
+		deletes: {},
+		totalRecords: 10,
+		errors: 0,
 	},
 	dictionary: {
 		name: 'test_pcgl_schema',
@@ -69,38 +97,42 @@ export const validatingResponse = {
 	dictionaryCategory: {
 		id: 1,
 		name: 'TEST_CATEGORY_1',
-	},
-	errors: {
-		inserts: {
-			treatment: {
-				recordsCount: 3,
-			},
-			participant: {
-				recordsCount: 4,
-			},
-		},
 	},
 	organization: 'TEST_CATEGORY_1',
 	status: 'VALIDATING',
-	createdAt: new Date(),
+	createdAt: '2026-12-14T18:17:21.527Z',
 	createdBy: '',
-	updatedAt: new Date(),
+	updatedAt: '2026-12-14T18:17:21.527Z',
 	updatedBy: '',
 };
 
-export const openResponse = {
+export const openResponse: SubmissionSummaryResponse = {
 	id: 1,
 	data: {
 		inserts: {
-			treatment: {
-				batchName: 'treatment.tsv',
-				recordsCount: 3,
-			},
-			participant: {
-				batchName: 'participant.tsv',
-				recordsCount: 5,
-			},
+			treatment: [
+				{
+					batchName: 'treatment.tsv',
+					errors: 0,
+					fileId: 1,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+			],
+			participant: [
+				{
+					batchName: 'participant.tsv',
+					errors: 0,
+					fileId: 2,
+					isSystemGenerated: false,
+					recordsCount: 5,
+				},
+			],
 		},
+		updates: {},
+		deletes: {},
+		totalRecords: 8,
+		errors: 0,
 	},
 	dictionary: {
 		name: 'test_pcgl_schema',
@@ -109,38 +141,42 @@ export const openResponse = {
 	dictionaryCategory: {
 		id: 1,
 		name: 'TEST_CATEGORY_1',
-	},
-	errors: {
-		inserts: {
-			treatment: {
-				recordsCount: 3,
-			},
-			participant: {
-				recordsCount: 4,
-			},
-		},
 	},
 	organization: 'TEST_CATEGORY_1',
 	status: 'OPEN',
-	createdAt: new Date(),
+	createdAt: '2026-12-14T18:17:21.527Z',
 	createdBy: '',
-	updatedAt: new Date(),
+	updatedAt: '2026-12-14T18:17:21.527Z',
 	updatedBy: '',
 };
 
-export const committingResponse = {
+export const committingResponse: SubmissionSummaryResponse = {
 	id: 1,
 	data: {
 		inserts: {
-			treatment: {
-				batchName: 'treatment.tsv',
-				recordsCount: 3,
-			},
-			participant: {
-				batchName: 'participant.tsv',
-				recordsCount: 5,
-			},
+			treatment: [
+				{
+					batchName: 'treatment.tsv',
+					errors: 0,
+					fileId: 1,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+			],
+			participant: [
+				{
+					batchName: 'participant.tsv',
+					errors: 0,
+					fileId: 2,
+					isSystemGenerated: false,
+					recordsCount: 5,
+				},
+			],
 		},
+		updates: {},
+		deletes: {},
+		totalRecords: 8,
+		errors: 0,
 	},
 	dictionary: {
 		name: 'test_pcgl_schema',
@@ -149,38 +185,42 @@ export const committingResponse = {
 	dictionaryCategory: {
 		id: 1,
 		name: 'TEST_CATEGORY_1',
-	},
-	errors: {
-		inserts: {
-			treatment: {
-				recordsCount: 3,
-			},
-			participant: {
-				recordsCount: 4,
-			},
-		},
 	},
 	organization: 'TEST_CATEGORY_1',
 	status: 'COMMITTING',
-	createdAt: new Date(),
+	createdAt: '2026-12-14T18:17:21.527Z',
 	createdBy: '',
-	updatedAt: new Date(),
+	updatedAt: '2026-12-14T18:32:30.808Z',
 	updatedBy: '',
 };
 
-export const committedResponse = {
+export const committedResponse: SubmissionSummaryResponse = {
 	id: 1,
 	data: {
 		inserts: {
-			treatment: {
-				batchName: 'treatment.tsv',
-				recordsCount: 3,
-			},
-			participant: {
-				batchName: 'participant.tsv',
-				recordsCount: 5,
-			},
+			treatment: [
+				{
+					batchName: 'treatment.tsv',
+					errors: 0,
+					fileId: 1,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+			],
+			participant: [
+				{
+					batchName: 'participant.tsv',
+					errors: 0,
+					fileId: 2,
+					isSystemGenerated: false,
+					recordsCount: 5,
+				},
+			],
 		},
+		updates: {},
+		deletes: {},
+		totalRecords: 8,
+		errors: 0,
 	},
 	dictionary: {
 		name: 'test_pcgl_schema',
@@ -189,38 +229,42 @@ export const committedResponse = {
 	dictionaryCategory: {
 		id: 1,
 		name: 'TEST_CATEGORY_1',
-	},
-	errors: {
-		inserts: {
-			treatment: {
-				recordsCount: 3,
-			},
-			participant: {
-				recordsCount: 4,
-			},
-		},
 	},
 	organization: 'TEST_CATEGORY_1',
 	status: 'COMMITTED',
-	createdAt: new Date(),
+	createdAt: '2026-12-14T18:17:21.527Z',
 	createdBy: '',
-	updatedAt: new Date(),
+	updatedAt: '2026-12-14T18:32:30.808Z',
 	updatedBy: '',
 };
 
-export const invalidResponse = {
+export const invalidResponse: SubmissionSummaryResponse = {
 	id: 1,
 	data: {
 		inserts: {
-			treatment: {
-				batchName: 'treatment.tsv',
-				recordsCount: 3,
-			},
-			participant: {
-				batchName: 'participant.tsv',
-				recordsCount: 5,
-			},
+			treatment: [
+				{
+					batchName: 'treatment.tsv',
+					errors: 3,
+					fileId: 1,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+			],
+			participant: [
+				{
+					batchName: 'participant.tsv',
+					errors: 4,
+					fileId: 2,
+					isSystemGenerated: false,
+					recordsCount: 5,
+				},
+			],
 		},
+		updates: {},
+		deletes: {},
+		totalRecords: 8,
+		errors: 7,
 	},
 	dictionary: {
 		name: 'test_pcgl_schema',
@@ -230,21 +274,11 @@ export const invalidResponse = {
 		id: 1,
 		name: 'TEST_CATEGORY_1',
 	},
-	errors: {
-		inserts: {
-			treatment: {
-				recordsCount: 3,
-			},
-			participant: {
-				recordsCount: 4,
-			},
-		},
-	},
 	organization: 'TEST_CATEGORY_1',
 	status: 'INVALID',
-	createdAt: new Date(),
+	createdAt: '2026-12-14T18:17:21.527Z',
 	createdBy: '',
-	updatedAt: new Date(),
+	updatedAt: '2026-12-14T18:17:21.527Z',
 	updatedBy: '',
 };
 
