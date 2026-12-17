@@ -18,7 +18,7 @@ const columnHelper = createColumnHelper<typeof features, ErrorRow>();
 const defaultColumns = columnHelper.columns([
 	columnHelper.accessor('field', {
 		header: 'Field',
-		cell: (info) => <span className="underline cursor-pointer text-black">{info.getValue<string>()}</span>,
+		cell: (info) => <span className="underline cursor-pointer text-foreground">{info.getValue<string>()}</span>,
 	}),
 	columnHelper.accessor('errorType', {
 		header: 'Error Type',
@@ -55,13 +55,16 @@ export function ErrorTable({ fileId }: { fileId: string | number }) {
 	});
 
 	return (
-		<div className="overflow-x-auto rounded border border-gray-200">
+		<div className="overflow-x-auto rounded border border-border">
 			<table className="w-full text-sm border-collapse">
-				<thead className="bg-[#054A741A] border-b border-gray-200 pr-2">
+				<thead className="bg-[#054A741A] border-b border-border pr-2">
 					{table.getHeaderGroups().map((headerGroup) => (
 						<tr key={headerGroup.id}>
 							{headerGroup.headers.map((header) => (
-								<th key={header.id} className="pl-4 pr-6 py-3 text-left font-semibold text-gray-700 whitespace-nowrap">
+								<th
+									key={header.id}
+									className="pl-4 pr-6 py-3 text-left font-semibold text-muted-foreground whitespace-nowrap"
+								>
 									<table.FlexRender header={header} />
 								</th>
 							))}
@@ -70,9 +73,9 @@ export function ErrorTable({ fileId }: { fileId: string | number }) {
 				</thead>
 				<tbody>
 					{table.getRowModel().rows.map((row) => (
-						<tr key={row.id} className="border-b border-gray-100 last:border-0">
+						<tr key={row.id} className="border-b border-border last:border-0">
 							{row.getAllCells().map((cell) => (
-								<td key={cell.id} className="pl-4 pr-6 py-3 text-gray-800">
+								<td key={cell.id} className="pl-4 pr-6 py-3 text-foreground">
 									<table.FlexRender cell={cell} />
 								</td>
 							))}

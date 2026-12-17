@@ -35,7 +35,7 @@ export function StatusFilterPopover({
 	return (
 		<Popover open={open} onOpenChange={setStatusPopover}>
 			<PopoverTrigger asChild>{trigger}</PopoverTrigger>
-			<PopoverContent align="center" className="bg-white">
+			<PopoverContent align="center" className="bg-popover">
 				<ul className="space-y-2 mb-3">
 					{STATUS_OPTIONS.map((status) => (
 						<li key={status}>
@@ -47,7 +47,7 @@ export function StatusFilterPopover({
 					))}
 				</ul>
 
-				<div className="flex justify-between gap-2 pt-2 border-t border-gray-100">
+				<div className="flex justify-between gap-2 pt-2 border-t border-border">
 					<Button
 						variant={'secondary'}
 						className="flex-1"

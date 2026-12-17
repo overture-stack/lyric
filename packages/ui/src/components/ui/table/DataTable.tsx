@@ -153,9 +153,9 @@ export function DataTable<TData extends object>({
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="overflow-x-auto rounded border border-gray-200">
+			<div className="overflow-x-auto rounded border border-border">
 				<table className="w-full text-sm border-collapse">
-					<thead className="bg-[#FAFAFA] border-b border-gray-200">
+					<thead className="bg-muted border-b border-border">
 						{table.getHeaderGroups().map((headerGroup) => (
 							<tr key={headerGroup.id}>
 								{headerGroup.headers.map((header) => {
@@ -188,7 +188,7 @@ export function DataTable<TData extends object>({
 														trigger={
 															<button
 																aria-label={`Filter by ${header.column.id}`}
-																className={cn('p-0.5 rounded hover:bg-gray-100 transition-colors cursor-pointer')}
+																className={cn('p-0.5 rounded hover:bg-muted transition-colors cursor-pointer')}
 																onClick={() => setOpenFilterColumn(colId)}
 															>
 																<Funnel size={12} />
@@ -215,9 +215,9 @@ export function DataTable<TData extends object>({
 					</thead>
 					<tbody>
 						{table.getRowModel().rows.map((row) => (
-							<tr key={row.id} className="border-b border-gray-100 last:border-0">
+							<tr key={row.id} className="border-b border-border last:border-0">
 								{row.getAllCells().map((cell) => (
-									<td key={cell.id} className="pl-2 py-3 text-black/80">
+									<td key={cell.id} className="pl-2 py-3 text-foreground">
 										<table.FlexRender cell={cell} />
 									</td>
 								))}
