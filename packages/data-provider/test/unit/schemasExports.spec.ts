@@ -11,7 +11,7 @@ import * as schemasExports from '../../src/schemasExports.js';
 const ENTRY_POINT = fileURLToPath(new URL('../../src/schemasExports.ts', import.meta.url));
 
 // Packages that the files reached from the entry point may import at runtime
-const ALLOWED_PACKAGES = ['zod'];
+const ALLOWED_PACKAGES = ['@overture-stack/sqon-builder', 'zod'];
 
 // An import or re-export whose names are all types is removed from the compiled JavaScript
 const isTypeOnly = (statement: ts.ImportDeclaration | ts.ExportDeclaration): boolean => {
@@ -78,7 +78,7 @@ const getRuntimePackages = (entryPoint: string): string[] => {
 };
 
 describe('schemas entry point', () => {
-	it('imports no package at runtime other than zod', () => {
+	it('imports no package at runtime other than zod and sqon-builder', () => {
 		const disallowedPackages = getRuntimePackages(ENTRY_POINT).filter(
 			(packageName) => !ALLOWED_PACKAGES.includes(packageName),
 		);
@@ -90,6 +90,20 @@ describe('schemas entry point', () => {
 		expect(Object.keys(schemasExports).sort()).to.eql(
 			[
 				'ACTIVE_SUBMISSION_STATUS',
+				'AUDIT_ACTION',
+				'VIEW_TYPE',
+				'auditDataResponseSchema',
+				'auditPaginatedResponseSchema',
+				'auditQuerySchema',
+				'dataDiffSchema',
+				'dataRecordNestedSchema',
+				'recordValidationErrorSchema',
+				'sqonBodySchema',
+				'submittedDataByQueryQuerySchema',
+				'submittedDataBySystemIdQuerySchema',
+				'submittedDataPaginatedResponseSchema',
+				'submittedDataQuerySchema',
+				'submittedDataResponseSchema',
 				'BATCH_ERROR_TYPE',
 				'SUBMISSION_RECORD_ACTION_TYPE',
 				'SUBMISSION_RECORD_STATE',

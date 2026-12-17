@@ -1,3 +1,4 @@
+import type { Response } from 'express';
 import * as _ from 'lodash-es';
 
 import { BaseDependencies } from '../config/config.js';
@@ -5,7 +6,7 @@ import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../config/pagination.js';
 import { type AuthConfig, shouldBypassAuth } from '../middleware/auth.js';
 import submittedDataService from '../services/submittedData/submmittedData.js';
 import { getUserReadableOrganizations, hasUserReadAccess } from '../utils/authUtils.js';
-import { parseSQON } from '../utils/convertSqonToQuery.js';
+import { parseSQON } from '../utils/parseSQON.js';
 import { Forbidden, NotFound } from '../utils/errors.js';
 import { asArray } from '../utils/formatUtils.js';
 import { validateRequest } from '../utils/requestValidation.js';
@@ -14,10 +15,10 @@ import {
 	dataGetByCategoryRequestSchema,
 	dataGetByOrganizationRequestSchema,
 	dataGetByQueryRequestSchema,
-	DataGetBySystemIdRequestSchema,
+	dataGetBySystemIdRequestSchema,
 } from '../utils/schemas.js';
 import { convertToViewType } from '../utils/submittedDataUtils.js';
-import { SubmittedDataPaginatedResponse, VIEW_TYPE } from '../utils/types.js';
+import { type SubmittedDataPaginatedResponse, type SubmittedDataResponse, VIEW_TYPE } from '../utils/types.js';
 
 const controller = ({
 	baseDependencies,
@@ -32,7 +33,7 @@ const controller = ({
 	const defaultView = VIEW_TYPE.Values.flat;
 
 	return {
-		getSubmittedDataByCategory: validateRequest(dataGetByCategoryRequestSchema, async (req, res, next) => {
+		getSubmittedDataByCategory: validateRequest(dataGetByCategoryRequestSchema, async (req, res: Response<SubmittedDataPaginatedResponse>, next) => {
 			try {
 				// Access is decided before the category is looked up, so a refused request gets the same answer
 				// whether or not the category exists.
@@ -81,7 +82,7 @@ const controller = ({
 			}
 		}),
 
-		getSubmittedDataByOrganization: validateRequest(dataGetByOrganizationRequestSchema, async (req, res, next) => {
+		getSubmittedDataByOrganization: validateRequest(dataGetByOrganizationRequestSchema, async (req, res: Response<SubmittedDataPaginatedResponse>, next) => {
 			try {
 				const categoryId = await resolveCategoryId(baseDependencies, req.params.categoryId);
 				if (categoryId === undefined) {
@@ -137,7 +138,7 @@ const controller = ({
 			}
 		}),
 
-		getSubmittedDataByQuery: validateRequest(dataGetByQueryRequestSchema, async (req, res, next) => {
+		getSubmittedDataByQuery: validateRequest(dataGetByQueryRequestSchema, async (req, res: Response<SubmittedDataPaginatedResponse>, next) => {
 			try {
 				const categoryId = await resolveCategoryId(baseDependencies, req.params.categoryId);
 				if (categoryId === undefined) {
@@ -194,7 +195,7 @@ const controller = ({
 				next(error);
 			}
 		}),
-		getSubmittedDataBySystemId: validateRequest(DataGetBySystemIdRequestSchema, async (req, res, next) => {
+		getSubmittedDataBySystemId: validateRequest(dataGetBySystemIdRequestSchema, async (req, res: Response<SubmittedDataResponse>, next) => {
 			try {
 				const categoryId = await resolveCategoryId(baseDependencies, req.params.categoryId);
 				if (categoryId === undefined) {

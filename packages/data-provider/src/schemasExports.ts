@@ -1,7 +1,19 @@
 // Entry point of `@overture-stack/lyric/schemas`, for clients of the HTTP API such as a browser UI. Every file it
-// reaches may import, at runtime, only `zod` and other files that follow the same rule; `import type` is not limited.
+// reaches may import, at runtime, only `zod`, `@overture-stack/sqon-builder` and other files that follow the same rule;
+// `import type` is not limited.
 // `test/unit/schemasExports.spec.ts` checks this.
 
+export {
+	AUDIT_ACTION,
+	type AuditAction,
+	type AuditDataResponse,
+	auditDataResponseSchema,
+	type AuditPaginatedResponse,
+	auditPaginatedResponseSchema,
+	type AuditQueryParams,
+	auditQuerySchema,
+	dataDiffSchema,
+} from './schemas/audit.js';
 export {
 	categoryIdSchema,
 	type CategoryOrganizationPathParams,
@@ -13,6 +25,8 @@ export {
 } from './schemas/category.js';
 export {
 	booleanSchema,
+	type DataRecordNested,
+	dataRecordNestedSchema,
 	dataRecordSchema,
 	dataRecordValueSchema,
 	entityNameSchema,
@@ -23,6 +37,7 @@ export {
 	paginationMetadataSchema,
 	paginationQuerySchema,
 	positiveIntegerStringSchema,
+	recordValidationErrorSchema,
 	stringNotEmpty,
 	SUPPORTED_FILE_EXTENSIONS,
 	type SupportedFileExtension,
@@ -100,6 +115,21 @@ export {
 	type SystemIdPathParams,
 	systemIdPathParamsSchema,
 } from './schemas/submission.js';
+export {
+	sqonBodySchema,
+	type SubmittedDataByQueryQueryParams,
+	submittedDataByQueryQuerySchema,
+	type SubmittedDataBySystemIdQueryParams,
+	submittedDataBySystemIdQuerySchema,
+	type SubmittedDataPaginatedResponse,
+	submittedDataPaginatedResponseSchema,
+	type SubmittedDataQueryParams,
+	submittedDataQuerySchema,
+	type SubmittedDataResponse,
+	submittedDataResponseSchema,
+	VIEW_TYPE,
+	type ViewType,
+} from './schemas/submittedData.js';
 export {
 	SUBMISSION_RECORD_ACTION_TYPE,
 	SUBMISSION_RECORD_STATE,

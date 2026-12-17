@@ -47,7 +47,7 @@ describe('Audit utils', () => {
 	});
 
 	describe('Convert Audit object', () => {
-		it('should return a valid Audit object', () => {
+		it('should leave out dataDiff and errors when the record holds null for them', () => {
 			const date = new Date();
 
 			const repositoryObject: AuditRepositoryRecord = {
@@ -67,8 +67,6 @@ describe('Audit utils', () => {
 			const expectedObject: AuditDataResponse = {
 				entityName: 'sport',
 				event: 'DELETE',
-				dataDiff: null,
-				errors: null,
 				newIsValid: false,
 				oldIsValid: false,
 				organization: 'fifa',
@@ -80,7 +78,32 @@ describe('Audit utils', () => {
 
 			const parsedResponse = parseAuditRecords([repositoryObject]);
 			expect(parsedResponse).to.be.lengthOf(1);
-			expect(parsedResponse[0]).to.eql(expectedObject);
+			expect(JSON.parse(JSON.stringify(parsedResponse[0]))).to.eql(expectedObject);
+		});
+
+		it('should keep dataDiff and errors when the record holds them', () => {
+			const dataDiff = { old: { name: 'soccer' }, new: { name: 'football' } };
+			const errors: AuditRepositoryRecord['errors'] = [
+				{ reason: 'UNRECOGNIZED_FIELD', fieldName: 'nickname', fieldValue: 'Lions' },
+			];
+			const repositoryObject: AuditRepositoryRecord = {
+				action: 'UPDATE',
+				entityName: 'sport',
+				dataDiff,
+				errors,
+				newDataIsValid: false,
+				oldDataIsValid: true,
+				organization: 'fifa',
+				submissionId: 9,
+				systemId: 'xyz123',
+				createdAt: null,
+				createdBy: null,
+			};
+
+			const [parsedResponse] = parseAuditRecords([repositoryObject]);
+
+			expect(parsedResponse?.dataDiff).to.eql(dataDiff);
+			expect(parsedResponse?.errors).to.eql(errors);
 		});
 	});
 });

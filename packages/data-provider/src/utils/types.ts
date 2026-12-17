@@ -2,7 +2,6 @@ import { z as zod } from 'zod';
 
 import {
 	type DataRecord,
-	type DataRecordValue,
 	Dictionary as SchemasDictionary,
 	type DictionaryValidationRecordErrorDetails,
 	type Schema,
@@ -15,14 +14,29 @@ import {
 	type SubmittedData,
 } from '@overture-stack/lyric-data-model/models';
 
+import type { AuditAction } from '../schemas/audit.js';
 import type { CategorySummary } from '../schemas/category.js';
 import type { PaginatedResponse, SortKey } from '../schemas/common.js';
 import type { DictionarySummary } from '../schemas/dictionary.js';
+import type { SubmittedDataResponse } from '../schemas/submittedData.js';
 import type { SubmissionFileSummary, SubmissionSortField, SubmissionStatus } from '../schemas/submission.js';
 
+export {
+	AUDIT_ACTION,
+	type AuditAction,
+	type AuditDataResponse,
+	type AuditPaginatedResponse,
+	type AuditQueryParams,
+} from '../schemas/audit.js';
 export type { CategorySummary } from '../schemas/category.js';
-export type { PaginatedResponse, PaginationMetadata, SortKey } from '../schemas/common.js';
+export type { DataRecordNested, PaginatedResponse, PaginationMetadata, SortKey } from '../schemas/common.js';
 export type { DictionarySummary } from '../schemas/dictionary.js';
+export {
+	type SubmittedDataPaginatedResponse,
+	type SubmittedDataResponse,
+	VIEW_TYPE,
+	type ViewType,
+} from '../schemas/submittedData.js';
 export {
 	ACTIVE_SUBMISSION_STATUS,
 	type ActiveSubmissionStatus,
@@ -66,12 +80,6 @@ export const MIGRATION_STATUS = zod.enum(['IN_PROGRESS', 'COMPLETED', 'FAILED'])
 export type MigrationStatus = zod.infer<typeof MIGRATION_STATUS>;
 
 /**
- * Enum matching Audit Action in database
- */
-export const AUDIT_ACTION = zod.enum(['UPDATE', 'DELETE', 'MIGRATION']);
-export type AuditAction = zod.infer<typeof AUDIT_ACTION>;
-
-/**
  * Audit Raw Data from Repository
  */
 export type AuditRepositoryRecord = {
@@ -87,29 +95,6 @@ export type AuditRepositoryRecord = {
 	createdAt: Date | null;
 	createdBy: string | null;
 };
-
-/**
- * Audit Data Response formatted
- */
-export type AuditDataResponse = {
-	entityName: string;
-	event: AuditAction;
-	dataDiff: DataDiff | null;
-	errors: DictionaryValidationRecordErrorDetails[] | null;
-	newIsValid: boolean;
-	oldIsValid: boolean;
-	organization: string;
-	submissionId: number;
-	systemId: string;
-	createdAt: string;
-	createdBy: string;
-};
-
-/**
- * Include an array of the filtered records and a summary of the pagination
- * Response type used to query submitted data endpoint
- */
-export type AuditPaginatedResponse = PaginatedResponse<AuditDataResponse>;
 
 /**
  * Type that describes the options used as a filter on Audit Table
@@ -224,17 +209,6 @@ export type FieldNamesByPriorityMap = { required: string[]; optional: string[] }
 export type ListAllCategoriesResponse = CategorySummary;
 
 /**
- * Submitted Raw Data information
- */
-export type SubmittedDataResponse = {
-	data: DataRecordNested;
-	entityName: string;
-	isValid: boolean;
-	organization: string;
-	systemId: string;
-};
-
-/**
  * Result type Post-Commit Submission
  */
 export type ResultOnCommit = {
@@ -266,12 +240,6 @@ export type PaginationOptions = {
 export type SubmittedDataFilterOptions = PaginationOptions & {
 	entityName: string;
 };
-
-/**
- * Include an array of the filtered records and a summary of the pagination
- * Response type used to query submitted data endpoint
- */
-export type SubmittedDataPaginatedResponse = PaginatedResponse<SubmittedDataResponse>;
 
 /**
  * Enum used to merge SubmittedData and Submissions
@@ -318,10 +286,6 @@ export type DataRecordReference = {
 	reference: SubmittedDataReference | NewSubmittedDataReference | EditSubmittedDataReference;
 };
 
-export interface DataRecordNested {
-	[key: string]: DataRecordValue | DataRecordNested | DataRecordNested[];
-}
-
 /**
  * Keys of an object type as a union
  *
@@ -365,9 +329,3 @@ export type SchemaRelationType = zod.infer<typeof SCHEMA_RELATION_TYPE>;
  */
 export const ORDER_TYPE = zod.enum(['asc', 'desc']);
 export type OrderType = zod.infer<typeof ORDER_TYPE>;
-
-/**
- * Enum matching Retrieve data views
- */
-export const VIEW_TYPE = zod.enum(['flat', 'compound']);
-export type ViewType = zod.infer<typeof VIEW_TYPE>;

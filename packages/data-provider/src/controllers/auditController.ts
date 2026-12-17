@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 import { BaseDependencies } from '../config/config.js';
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../config/pagination.js';
 import auditSvc from '../services/auditService.js';
@@ -5,14 +7,14 @@ import { NotFound } from '../utils/errors.js';
 import { validateRequest } from '../utils/requestValidation.js';
 import { resolveCategoryId } from '../utils/resolveCategoryId.js';
 import { auditByCatAndOrgRequestSchema } from '../utils/schemas.js';
-import { AuditPaginatedResponse } from '../utils/types.js';
+import type { AuditPaginatedResponse } from '../utils/types.js';
 
 const controller = (dependencies: BaseDependencies) => {
 	const auditService = auditSvc(dependencies);
 	const { logger } = dependencies;
 	const LOG_MODULE = 'AUDIT_CONTROLLER';
 	return {
-		byCategoryIdAndOrganization: validateRequest(auditByCatAndOrgRequestSchema, async (req, res, next) => {
+		byCategoryIdAndOrganization: validateRequest(auditByCatAndOrgRequestSchema, async (req, res: Response<AuditPaginatedResponse>, next) => {
 			try {
 				const categoryId = await resolveCategoryId(dependencies, req.params.categoryId);
 				if (categoryId === undefined) {

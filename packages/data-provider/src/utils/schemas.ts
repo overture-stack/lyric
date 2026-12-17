@@ -2,8 +2,6 @@ import type { ParamsDictionary } from 'express-serve-static-core';
 import type { ParsedQs } from 'qs';
 import { z as zod } from 'zod';
 
-import type { SQON } from '@overture-stack/sqon-builder';
-
 import {
 	categoryIdSchema,
 	type CategoryOrganizationPathParams,
@@ -11,6 +9,7 @@ import {
 	type CategoryPathParams,
 	categoryPathParamsSchema,
 } from '../schemas/category.js';
+import { type AuditQueryParams, auditQuerySchema } from '../schemas/audit.js';
 import {
 	booleanSchema,
 	entityNameSchema,
@@ -52,19 +51,17 @@ import {
 	type SystemIdPathParams,
 	systemIdPathParamsSchema,
 } from '../schemas/submission.js';
-import { isAuditEventValid } from './auditUtils.js';
-import { parseSQON } from './convertSqonToQuery.js';
-import { isValidCategoryAlias, isValidDateFormat } from './formatValidation.js';
+import {
+	sqonBodySchema,
+	type SubmittedDataByQueryQueryParams,
+	submittedDataByQueryQuerySchema,
+	type SubmittedDataBySystemIdQueryParams,
+	submittedDataBySystemIdQuerySchema,
+	type SubmittedDataQueryParams,
+	submittedDataQuerySchema,
+} from '../schemas/submittedData.js';
+import { isValidCategoryAlias } from './formatValidation.js';
 import { RequestValidation } from './requestValidation.js';
-import { VIEW_TYPE } from './types.js';
-
-const auditEventTypeSchema = zod
-	.string()
-	.trim()
-	.min(1)
-	.refine((value) => isAuditEventValid(value), 'invalid Event Type');
-
-const viewSchema = zod.string().toLowerCase().trim().min(1).pipe(VIEW_TYPE);
 
 const categoryAliasSchema = zod
 	.string()
@@ -73,27 +70,6 @@ const categoryAliasSchema = zod
 		(value) => value === '' || isValidCategoryAlias(value),
 		'alias must contain only letters, numbers, hyphens, and underscores',
 	);
-
-const endDateSchema = zod
-	.string()
-	.trim()
-	.min(1)
-	.refine((value) => isValidDateFormat(value), 'invalid `endDate` parameter');
-
-const sqonSchema = zod.custom<SQON>((value) => {
-	try {
-		parseSQON(value);
-		return true;
-	} catch (error) {
-		return false;
-	}
-}, 'invalid SQON format');
-
-const startDateSchema = zod
-	.string()
-	.trim()
-	.min(1)
-	.refine((value) => isValidDateFormat(value), 'invalid `startDate` parameter');
 
 const migrationIdSchema = positiveIntegerStringSchema;
 
@@ -123,27 +99,9 @@ export interface PaginationQueryParams extends ParsedQs {
 
 // Audit Request
 
-export interface AuditQueryParams extends ParsedQs {
-	entityName?: string;
-	eventType?: string;
-	systemId?: string;
-	startDate?: string;
-	endDate?: string;
-}
-
-const auditQuerySchema = zod
-	.object({
-		entityName: entityNameSchema.optional(),
-		eventType: auditEventTypeSchema.optional(),
-		systemId: stringNotEmpty.optional(),
-		startDate: startDateSchema.optional(),
-		endDate: endDateSchema.optional(),
-	})
-	.merge(paginationQuerySchema);
-
 export const auditByCatAndOrgRequestSchema: RequestValidation<
 	object,
-	PaginationQueryParams & AuditQueryParams,
+	AuditQueryParams,
 	CategoryOrganizationPathParams
 > = {
 	query: auditQuerySchema,
@@ -369,84 +327,38 @@ export const editSingleEntityRequestSchema: RequestValidation<
 
 // Submitted Data
 
-export interface DataQueryParams extends PaginationQueryParams {
-	entityName?: string | string[];
-	view?: string;
-}
-
-export interface GetDataQueryParams extends ParsedQs {
-	view?: string;
-}
-
-export const dataGetByCategoryRequestSchema: RequestValidation<object, DataQueryParams, CategoryPathParams> = {
-	query: zod
-		.object({
-			entityName: zod.union([entityNameSchema, entityNameSchema.array()]).optional(),
-			view: viewSchema.optional(),
-		})
-		.merge(paginationQuerySchema)
-		.superRefine((data, ctx) => {
-			if (data.view === VIEW_TYPE.Values.compound && data.entityName && data.entityName?.length > 0) {
-				ctx.addIssue({
-					code: zod.ZodIssueCode.custom,
-					message: 'is incompatible with `compound` view',
-					path: ['entityName'],
-				});
-			}
-		}),
-	pathParams: categoryPathParamsSchema,
-};
+export const dataGetByCategoryRequestSchema: RequestValidation<object, SubmittedDataQueryParams, CategoryPathParams> =
+	{
+		query: submittedDataQuerySchema,
+		pathParams: categoryPathParamsSchema,
+	};
 
 export const dataGetByOrganizationRequestSchema: RequestValidation<
 	object,
-	DataQueryParams,
+	SubmittedDataQueryParams,
 	CategoryOrganizationPathParams
 > = {
-	query: zod
-		.object({
-			entityName: zod.union([entityNameSchema, entityNameSchema.array()]).optional(),
-			view: viewSchema.optional(),
-		})
-		.merge(paginationQuerySchema)
-		.superRefine((data, ctx) => {
-			if (data.view === VIEW_TYPE.Values.compound && data.entityName && data.entityName?.length > 0) {
-				ctx.addIssue({
-					code: zod.ZodIssueCode.custom,
-					message: 'is incompatible with `compound` view',
-					path: ['entityName'],
-				});
-			}
-		}),
+	query: submittedDataQuerySchema,
 	pathParams: categoryOrganizationPathParamsSchema,
 };
 
-export const dataGetByQueryRequestSchema: RequestValidation<object, DataQueryParams, CategoryOrganizationPathParams> = {
-	body: sqonSchema,
-	query: zod
-		.object({
-			entityName: zod.union([entityNameSchema, entityNameSchema.array()]).optional(),
-		})
-		.merge(paginationQuerySchema),
-	pathParams: categoryOrganizationPathParamsSchema,
-};
-
-export interface DataGetBySystemIdPathParams extends ParamsDictionary {
-	systemId: string;
-	categoryId: string;
-}
-
-export const DataGetBySystemIdRequestSchema: RequestValidation<
+export const dataGetByQueryRequestSchema: RequestValidation<
 	object,
-	GetDataQueryParams,
-	DataGetBySystemIdPathParams
+	SubmittedDataByQueryQueryParams,
+	CategoryOrganizationPathParams
 > = {
-	query: zod.object({
-		view: viewSchema.optional(),
-	}),
-	pathParams: zod.object({
-		systemId: stringNotEmpty,
-		categoryId: categoryIdSchema,
-	}),
+	body: sqonBodySchema,
+	query: submittedDataByQueryQuerySchema,
+	pathParams: categoryOrganizationPathParamsSchema,
+};
+
+export const dataGetBySystemIdRequestSchema: RequestValidation<
+	object,
+	SubmittedDataBySystemIdQueryParams,
+	SystemIdPathParams
+> = {
+	query: submittedDataBySystemIdQuerySchema,
+	pathParams: systemIdPathParamsSchema,
 };
 
 export const downloadDataFileTemplatesSchema = {

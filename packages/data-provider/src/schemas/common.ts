@@ -79,6 +79,28 @@ export const dataRecordValueSchema = zod.union([
  */
 export const dataRecordSchema = zod.record(dataRecordValueSchema);
 
+/**
+ * A data record whose fields can also hold other data records, alone or in arrays.
+ */
+export type DataRecordNested = {
+	[key: string]: zod.infer<typeof dataRecordValueSchema> | DataRecordNested | DataRecordNested[];
+};
+
+/**
+ * A data record whose fields can also hold other data records, alone or in arrays, at any depth.
+ */
+// zod cannot infer a recursive type, so the schema is typed by `DataRecordNested`
+export const dataRecordNestedSchema: zod.ZodType<DataRecordNested> = zod.lazy(() =>
+	zod.record(zod.union([dataRecordValueSchema, dataRecordNestedSchema, zod.array(dataRecordNestedSchema)])),
+);
+
+/**
+ * A validation error of one record. Only `reason`, naming the kind of error, is checked; other fields are kept as
+ * received.
+ */
+// Loosely typed until lectern publishes a schema for its validation errors
+export const recordValidationErrorSchema = zod.object({ reason: zod.string() }).passthrough();
+
 // Responses
 
 /**

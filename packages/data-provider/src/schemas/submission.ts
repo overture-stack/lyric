@@ -16,6 +16,7 @@ import {
 	paginatedResponseSchema,
 	paginationQuerySchema,
 	positiveIntegerStringSchema,
+	recordValidationErrorSchema,
 	type SortKey,
 	stringNotEmpty,
 	SUPPORTED_FILE_EXTENSIONS,
@@ -496,9 +497,6 @@ const submissionDeleteDataSchema = zod.object({
 	organization: zod.string(),
 });
 
-// Loosely typed until lectern publishes a schema for its validation errors
-const submissionRecordErrorSchema = zod.object({ reason: zod.string() }).passthrough();
-
 /**
  * Number of a file's validation errors sharing the same `fieldName`, `reason` and `restrictionType`:
  * - `fieldName` is absent for a reason not scoped to one field, such as `CONFLICTING_ACTION`.
@@ -545,7 +543,7 @@ export const submissionRecordResponseSchema = zod.object({
 	actionType: SUBMISSION_RECORD_ACTION_TYPE,
 	state: SUBMISSION_RECORD_STATE,
 	data: zod.union([submissionUpdateDataSchema, submissionDeleteDataSchema, dataRecordSchema]),
-	errors: zod.array(submissionRecordErrorSchema).optional(),
+	errors: zod.array(recordValidationErrorSchema).optional(),
 	lineNumber: zod.number().optional(),
 	parentRecordId: zod.number().optional(),
 	appliedByChildren: zod.boolean(),

@@ -35,24 +35,26 @@ Node and TypeScript refuse any other path into the package, such as `@overture-s
 
 <a id="submission-response-types"></a>
 
-### Responses of the submission routes match published schemas
+### Responses match published schemas
 
-**What changed.** Each response of the `/submission` routes now has a schema in `@overture-stack/lyric/schemas`, and these responses changed to match:
+**What changed.** Each JSON response of the `/submission`, `/data` and `/audit` routes now has a schema in `@overture-stack/lyric/schemas`, and these responses changed to match:
 
 - `DELETE /submission/category/:categoryId/data/:systemId` returns `submissionId` as a number rather than a string, as every other submission route does.
 - `GET /submission/:submissionId/data` leaves out a record's `errors`, `lineNumber` and `parentRecordId` when they have no value, rather than sending `null`.
+- `GET /audit/category/:categoryId/organization/:organization` leaves out an event's `dataDiff` and `errors` when they have no value, rather than sending `null`.
 
 The TypeScript types of these responses are inferred from the schemas, and keep their names. Some are narrower than before:
 
 - `status` of `PUT /submission/category/:categoryId/data` and of `CommitSubmissionResult` is an `ActiveSubmissionStatus` rather than any string, and `description` of the `PUT` response is always present.
 - `status` of `DeleteSubmissionResult` is a `SubmissionStatus` rather than any string.
-- `SubmitDataResult` and `SubmitFileResult` are type aliases rather than interfaces, so they can't be extended by declaration merging.
+- `dataDiff` and `errors` of `AuditDataResponse` are optional rather than nullable.
+- `SubmitDataResult`, `SubmitFileResult` and `DataRecordNested` are type aliases rather than interfaces, so they can't be extended by declaration merging.
 
-**Who is affected.** Clients reading `submissionId` from a delete by system ID, or comparing a record's `errors`, `lineNumber` or `parentRecordId` to `null`. TypeScript code relying on the wider types.
+**Who is affected.** Clients reading `submissionId` from a delete by system ID, or comparing a submission record's `errors`, `lineNumber` or `parentRecordId`, or an audit event's `dataDiff` or `errors`, to `null`. TypeScript code relying on the wider types.
 
-**How to tell.** A strict comparison such as `submissionId === '12'` or `record.errors === null` no longer matches.
+**How to tell.** A strict comparison such as `submissionId === '12'`, `record.errors === null` or `event.dataDiff === null` no longer matches.
 
-**What to do.** Read `submissionId` as a number, and treat an absent `errors`, `lineNumber` or `parentRecordId` as no value.
+**What to do.** Read `submissionId` as a number, and treat an absent `errors`, `lineNumber`, `parentRecordId` or `dataDiff` as no value.
 
 <a id="worker-pool-max-workers"></a>
 
