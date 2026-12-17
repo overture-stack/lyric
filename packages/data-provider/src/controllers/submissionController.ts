@@ -9,6 +9,7 @@ import type {
 	CommitSubmissionResult,
 	DeleteSubmissionResult,
 	DeleteSubmittedDataResult,
+	SubmissionErrorsSummary,
 	SubmissionRecordResponse,
 	SubmissionSummaryResponse,
 	SubmitDataResult,
@@ -346,23 +347,26 @@ const controller = ({
 				}
 			},
 		),
-		getSubmissionErrorsSummaryByFileId: validateRequest(submissionErrorsRequestSchema, async (req, res, next) => {
-			try {
-				const submissionId = Number(req.params.submissionId);
-				const fileId = parseInt(req.query.fileId);
+		getSubmissionErrorsSummaryByFileId: validateRequest(
+			submissionErrorsRequestSchema,
+			async (req, res: Response<SubmissionErrorsSummary>, next) => {
+				try {
+					const submissionId = Number(req.params.submissionId);
+					const fileId = parseInt(req.query.fileId);
 
-				logger.info(
-					LOG_MODULE,
-					`Request Submission errors summary for fileId '${fileId}' on Submission '${submissionId}'`,
-				);
+					logger.info(
+						LOG_MODULE,
+						`Request Submission errors summary for fileId '${fileId}' on Submission '${submissionId}'`,
+					);
 
-				const summary = await submissionService.getSubmissionErrorsSummaryByFileId({ submissionId, fileId });
+					const summary = await submissionService.getSubmissionErrorsSummaryByFileId({ submissionId, fileId });
 
-				return res.status(200).json(summary);
-			} catch (error) {
-				next(error);
-			}
-		}),
+					return res.status(200).json(summary);
+				} catch (error) {
+					next(error);
+				}
+			},
+		),
 		downloadFileById: validateRequest(submissionFileDownloadRequestSchema, async (req, res, next) => {
 			try {
 				const submissionId = Number(req.params.submissionId);

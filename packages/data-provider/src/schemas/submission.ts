@@ -228,6 +228,31 @@ export const submissionFileDownloadQuerySchema = zod.object({
 export type SubmissionFileDownloadQueryParams = zod.input<typeof submissionFileDownloadQuerySchema>;
 
 /**
+ * Query parameters of `GET /submission/:submissionId/errors/summary`.
+ */
+export const submissionErrorsQuerySchema = zod.object({
+	fileId: positiveIntegerSchema,
+});
+export type SubmissionErrorsQueryParams = zod.input<typeof submissionErrorsQuerySchema>;
+
+/**
+ * Query parameters of `GET /submission/:submissionId/errors/download`. `fileType` is `csv` when absent.
+ */
+export const submissionErrorsDownloadQuerySchema = zod.object({
+	fileId: positiveIntegerSchema,
+	fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
+});
+export type SubmissionErrorsDownloadQueryParams = zod.input<typeof submissionErrorsDownloadQuerySchema>;
+
+/**
+ * Query parameters of `GET /submission/:submissionId/errors/download/all`. `fileType` is `csv` when absent.
+ */
+export const submissionErrorsDownloadAllQuerySchema = zod.object({
+	fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
+});
+export type SubmissionErrorsDownloadAllQueryParams = zod.input<typeof submissionErrorsDownloadAllQuerySchema>;
+
+/**
  * Path parameters of `POST /submission/category/:categoryId/commit/:submissionId`.
  */
 export const submissionCommitPathParamsSchema = zod.object({
@@ -470,6 +495,36 @@ const submissionDeleteDataSchema = zod.object({
 
 // Loosely typed until lectern publishes a schema for its validation errors
 const submissionRecordErrorSchema = zod.object({ reason: zod.string() }).passthrough();
+
+/**
+ * Number of a file's validation errors sharing the same `fieldName`, `reason` and `restrictionType`:
+ * - `fieldName` is absent for a reason not scoped to one field, such as `CONFLICTING_ACTION`.
+ * - `restrictionType` names the failed restriction, such as `required` or `regex`, and is present only when `reason`
+ *   is `INVALID_BY_RESTRICTION`.
+ * - `message` is the message of every error in the group when `reason` is `UNRECOGNIZED_FIELD` or
+ *   `INVALID_BY_RESTRICTION`, and of one of them otherwise.
+ * - `rowNumbers` lists, in ascending order, the file line of each record with an error in the group. A record not read
+ *   from a file is counted but has no row number.
+ */
+// `reason` is loosely typed until lectern publishes a schema for its validation errors
+export const submissionErrorFieldReasonCountSchema = zod.object({
+	fieldName: zod.string().optional(),
+	reason: zod.string(),
+	restrictionType: zod.string().optional(),
+	message: zod.string(),
+	count: zod.number(),
+	rowNumbers: zod.array(zod.number()),
+});
+
+/**
+ * Response of `GET /submission/:submissionId/errors/summary`. `recordsWithErrors` counts the file's records with at
+ * least one error.
+ */
+export const submissionErrorsSummarySchema = zod.object({
+	recordsWithErrors: zod.number(),
+	errorsByFieldAndReason: zod.array(submissionErrorFieldReasonCountSchema),
+});
+export type SubmissionErrorsSummary = zod.infer<typeof submissionErrorsSummarySchema>;
 
 /**
  * A record staged on a Submission. `data` holds, by `actionType`:

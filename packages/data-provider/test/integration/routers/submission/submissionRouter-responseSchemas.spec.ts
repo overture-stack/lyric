@@ -8,6 +8,8 @@ import {
 	deleteSubmissionResultSchema,
 	deleteSubmittedDataResultSchema,
 	submissionDetailsResponseSchema,
+	submissionErrorFieldReasonCountSchema,
+	submissionErrorsSummarySchema,
 	submissionsByCategoryResponseSchema,
 	submissionSummaryResponseSchema,
 	submitDataResultSchema,
@@ -208,6 +210,27 @@ describe('Integration - Submission Router - Response schemas', () => {
 		expect(response.status).to.equal(200);
 		expect(response.body.records).to.have.length(2);
 		expectToMatchSchema(submissionDetailsResponseSchema, response.body);
+	});
+
+	it('GET /:submissionId/errors/summary responds with a SubmissionErrorsSummary', async () => {
+		const uploadResponse = await app
+			.post(`/category/${categoryId}/files?organization=${ORGANIZATION}`)
+			.attach('files', createTsvFileContent(['sport_id', 'name'], [['2', '']]), 'sport.tsv');
+		await waitForPendingWork();
+		const submissionId = getSubmissionId(uploadResponse);
+		const [file] = await lyricProvider.repositories.submissionFiles.getBySubmissionId(submissionId);
+		if (!file) {
+			throw new Error(`Submission '${submissionId}' has no file`);
+		}
+
+		const response = await app.get(`/${submissionId}/errors/summary?fileId=${file.id}`);
+
+		expect(response.status).to.equal(200);
+		expectToMatchSchema(submissionErrorsSummarySchema, response.body);
+		expect(response.body.errorsByFieldAndReason).to.not.be.empty;
+		for (const errorGroup of response.body.errorsByFieldAndReason) {
+			expectToMatchSchema(submissionErrorFieldReasonCountSchema, errorGroup);
+		}
 	});
 
 	it('DELETE /:submissionId/data responds with a SubmitDataResult', async () => {

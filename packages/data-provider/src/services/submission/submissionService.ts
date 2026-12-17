@@ -12,6 +12,7 @@ import createSubmissionRecordsRepository from '../../repository/submissionRecord
 import createSubmittedDataRepository from '../../repository/submittedRepository.js';
 import type {
 	FilenameEntityPair,
+	SubmissionErrorsSummary,
 	SubmissionRecordResponse,
 	SubmissionSummaryResponse,
 } from '../../schemas/submission.js';
@@ -29,7 +30,6 @@ import {
 	createSubmissionSummaryResponse,
 } from '../../utils/submissionResponseParser.js';
 import type {
-	SubmissionErrorsSummary,
 	SubmissionFileErrorReport,
 	SubmissionRecordActionType,
 	SubmissionRecordFieldError,

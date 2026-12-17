@@ -15,10 +15,8 @@ import {
 	idSchema,
 	organizationSchema,
 	paginationQuerySchema,
-	positiveIntegerSchema,
 	stringNotEmpty,
 	SUPPORTED_FILE_EXTENSIONS,
-	type SupportedFileExtension,
 } from '../schemas/common.js';
 import {
 	editDataBodySchema,
@@ -31,6 +29,12 @@ import {
 	submissionDeleteQuerySchema,
 	type SubmissionDetailsQueryParams,
 	submissionDetailsQuerySchema,
+	type SubmissionErrorsDownloadAllQueryParams,
+	submissionErrorsDownloadAllQuerySchema,
+	type SubmissionErrorsDownloadQueryParams,
+	submissionErrorsDownloadQuerySchema,
+	type SubmissionErrorsQueryParams,
+	submissionErrorsQuerySchema,
 	type SubmissionFileDeleteQueryParams,
 	submissionFileDeleteQuerySchema,
 	type SubmissionFileDownloadQueryParams,
@@ -260,50 +264,30 @@ export const submissionDetailsRequestSchema: RequestValidation<
 	pathParams: submissionIdPathParamsSchema,
 };
 
-export interface SubmissionErrorsQueryParams extends ParsedQs {
-	fileId: string;
-}
-
 export const submissionErrorsRequestSchema: RequestValidation<
 	object,
 	SubmissionErrorsQueryParams,
 	SubmissionIdPathParams
 > = {
-	query: zod.object({
-		fileId: positiveIntegerSchema,
-	}),
+	query: submissionErrorsQuerySchema,
 	pathParams: submissionIdPathParamsSchema,
 };
-
-export interface SubmissionErrorsDownloadQueryParams extends ParsedQs {
-	fileId: string;
-	fileType?: SupportedFileExtension;
-}
 
 export const submissionErrorsDownloadRequestSchema: RequestValidation<
 	object,
 	SubmissionErrorsDownloadQueryParams,
 	SubmissionIdPathParams
 > = {
-	query: zod.object({
-		fileId: positiveIntegerSchema,
-		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
-	}),
+	query: submissionErrorsDownloadQuerySchema,
 	pathParams: submissionIdPathParamsSchema,
 };
-
-export interface SubmissionErrorsDownloadAllQueryParams extends ParsedQs {
-	fileType?: SupportedFileExtension;
-}
 
 export const submissionErrorsDownloadAllRequestSchema: RequestValidation<
 	object,
 	SubmissionErrorsDownloadAllQueryParams,
 	SubmissionIdPathParams
 > = {
-	query: zod.object({
-		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
-	}),
+	query: submissionErrorsDownloadAllQuerySchema,
 	pathParams: submissionIdPathParamsSchema,
 };
 
