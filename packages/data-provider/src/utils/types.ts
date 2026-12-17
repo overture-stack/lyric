@@ -15,16 +15,14 @@ import {
 	type SubmittedData,
 } from '@overture-stack/lyric-data-model/models';
 
-import type { CategorySummary, DictionarySummary, PaginatedResponse, SortKey } from '../schemas/common.js';
+import type { CategorySummary } from '../schemas/category.js';
+import type { PaginatedResponse, SortKey } from '../schemas/common.js';
+import type { DictionarySummary } from '../schemas/dictionary.js';
 import type { SubmissionFileSummary, SubmissionSortField, SubmissionStatus } from '../schemas/submission.js';
 
-export type {
-	CategorySummary,
-	DictionarySummary,
-	PaginatedResponse,
-	PaginationMetadata,
-	SortKey,
-} from '../schemas/common.js';
+export type { CategorySummary } from '../schemas/category.js';
+export type { PaginatedResponse, PaginationMetadata, SortKey } from '../schemas/common.js';
+export type { DictionarySummary } from '../schemas/dictionary.js';
 export {
 	ACTIVE_SUBMISSION_STATUS,
 	type ActiveSubmissionStatus,

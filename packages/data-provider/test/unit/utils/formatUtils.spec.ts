@@ -193,10 +193,9 @@ describe('Format Utils', () => {
 			expect(response).to.be.false;
 		});
 
-		it('should return false if input is more than the maximum number', () => {
-			const invalidNumber = Number.MAX_VALUE + 1;
-			const response = isValidIdNumber(invalidNumber);
-			expect(response).to.be.false;
+		it('should return true for the largest finite number', () => {
+			const response = isValidIdNumber(Number.MAX_VALUE);
+			expect(response).to.be.true;
 		});
 	});
 

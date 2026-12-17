@@ -8,13 +8,10 @@ export function isNumber(value: unknown): value is number {
 }
 
 /**
- * Function that returns true if input is a valid number greater than zero.
- * Otherwise it returns false
- * @param {unknown} value
- * @returns {boolean}
+ * Checks if a value is a finite number greater than zero. `NaN` and `Infinity` are not valid.
  */
 export function isValidIdNumber(value: unknown): boolean {
-	return isNumber(value) && !isNaN(value) && value > 0 && value < Number.MAX_VALUE;
+	return isNumber(value) && Number.isFinite(value) && value > 0;
 }
 
 /**

@@ -5,16 +5,18 @@ import { z as zod } from 'zod';
 import type { SQON } from '@overture-stack/sqon-builder';
 
 import {
-	booleanSchema,
 	categoryIdSchema,
 	type CategoryOrganizationPathParams,
 	categoryOrganizationPathParamsSchema,
 	type CategoryPathParams,
 	categoryPathParamsSchema,
+} from '../schemas/category.js';
+import {
+	booleanSchema,
 	entityNameSchema,
-	idSchema,
 	organizationSchema,
 	paginationQuerySchema,
+	positiveIntegerStringSchema,
 	stringNotEmpty,
 	SUPPORTED_FILE_EXTENSIONS,
 } from '../schemas/common.js';
@@ -93,7 +95,7 @@ const startDateSchema = zod
 	.min(1)
 	.refine((value) => isValidDateFormat(value), 'invalid `startDate` parameter');
 
-const migrationIdSchema = idSchema('migration ID');
+const migrationIdSchema = positiveIntegerStringSchema;
 
 // Common Category, Organization, and EntityName Path Params
 export const categoryOrganizationEntityPathParamsSchema = zod.object({

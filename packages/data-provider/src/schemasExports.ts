@@ -3,7 +3,6 @@
 // `test/unit/schemasExports.spec.ts` checks this.
 
 export {
-	booleanSchema,
 	categoryIdSchema,
 	type CategoryOrganizationPathParams,
 	categoryOrganizationPathParamsSchema,
@@ -11,23 +10,24 @@ export {
 	categoryPathParamsSchema,
 	type CategorySummary,
 	categorySummarySchema,
+} from './schemas/category.js';
+export {
+	booleanSchema,
 	dataRecordSchema,
 	dataRecordValueSchema,
-	type DictionarySummary,
-	dictionarySummarySchema,
 	entityNameSchema,
-	idSchema,
 	organizationSchema,
 	type PaginatedResponse,
 	paginatedResponseSchema,
 	type PaginationMetadata,
 	paginationMetadataSchema,
 	paginationQuerySchema,
-	positiveIntegerSchema,
+	positiveIntegerStringSchema,
 	stringNotEmpty,
 	SUPPORTED_FILE_EXTENSIONS,
 	type SupportedFileExtension,
 } from './schemas/common.js';
+export { type DictionarySummary, dictionarySummarySchema } from './schemas/dictionary.js';
 export {
 	ACTIVE_SUBMISSION_STATUS,
 	type ActiveSubmissionStatus,

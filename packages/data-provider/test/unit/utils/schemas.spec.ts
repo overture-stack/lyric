@@ -109,10 +109,8 @@ describe('submissionFileDeleteRequestSchema', () => {
 		);
 	});
 
-	it('rejects a file ID of 0 or above the largest serial value', () => {
+	it('rejects a file ID of 0', () => {
 		expect(fileQuerySchema?.safeParse({ fileId: '0' }).success).to.be.false;
-		expect(fileQuerySchema?.safeParse({ fileId: '2147483648' }).success).to.be.false;
-		expect(fileQuerySchema?.safeParse({ fileId: '2147483647' }).success).to.be.true;
 	});
 
 	it('rejects a submission ID that is not digits only', () => {

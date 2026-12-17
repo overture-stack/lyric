@@ -2,17 +2,20 @@ import { z as zod } from 'zod';
 
 import { SUBMISSION_RECORD_ACTION_TYPE, SUBMISSION_RECORD_STATE } from '../utils/submissionTypes.js';
 import {
-	booleanSchema,
 	categoryIdSchema,
 	categorySummarySchema,
-	dataRecordSchema,
+} from './category.js';
+import {
 	dictionarySummarySchema,
+} from './dictionary.js';
+import {
+	booleanSchema,
+	dataRecordSchema,
 	entityNameSchema,
-	idSchema,
 	organizationSchema,
 	paginatedResponseSchema,
 	paginationQuerySchema,
-	positiveIntegerSchema,
+	positiveIntegerStringSchema,
 	type SortKey,
 	stringNotEmpty,
 	SUPPORTED_FILE_EXTENSIONS,
@@ -125,9 +128,9 @@ export type BatchErrorType = zod.infer<typeof batchErrorTypeSchema>;
 
 // Request fields
 
-const submissionIdSchema = idSchema('submission ID');
+const submissionIdSchema = positiveIntegerStringSchema;
 
-const fileIdSchema = idSchema('file ID');
+const fileIdSchema = positiveIntegerStringSchema;
 
 const submissionActionTypeSchema = zod
 	.string()
@@ -222,7 +225,7 @@ export type SubmissionFileDeleteQueryParams = zod.input<typeof submissionFileDel
  * Query parameters of `GET /submission/:submissionId/download`. `fileType` is `csv` when absent.
  */
 export const submissionFileDownloadQuerySchema = zod.object({
-	fileId: positiveIntegerSchema,
+	fileId: positiveIntegerStringSchema,
 	fileType: SUPPORTED_FILE_EXTENSIONS.default('csv'),
 });
 export type SubmissionFileDownloadQueryParams = zod.input<typeof submissionFileDownloadQuerySchema>;
@@ -231,7 +234,7 @@ export type SubmissionFileDownloadQueryParams = zod.input<typeof submissionFileD
  * Query parameters of `GET /submission/:submissionId/errors/summary`.
  */
 export const submissionErrorsQuerySchema = zod.object({
-	fileId: positiveIntegerSchema,
+	fileId: positiveIntegerStringSchema,
 });
 export type SubmissionErrorsQueryParams = zod.input<typeof submissionErrorsQuerySchema>;
 
@@ -239,7 +242,7 @@ export type SubmissionErrorsQueryParams = zod.input<typeof submissionErrorsQuery
  * Query parameters of `GET /submission/:submissionId/errors/download`. `fileType` is `csv` when absent.
  */
 export const submissionErrorsDownloadQuerySchema = zod.object({
-	fileId: positiveIntegerSchema,
+	fileId: positiveIntegerStringSchema,
 	fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
 });
 export type SubmissionErrorsDownloadQueryParams = zod.input<typeof submissionErrorsDownloadQuerySchema>;

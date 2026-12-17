@@ -1,7 +1,5 @@
 import { z as zod, type ZodTypeAny } from 'zod';
 
-import { isValidCategoryAlias, isValidIdNumber } from '../utils/formatValidation.js';
-
 // Request fields
 
 /**
@@ -11,16 +9,6 @@ export const booleanSchema = zod
 	.string()
 	.toLowerCase()
 	.refine((value) => value === 'true' || value === 'false');
-
-/**
- * A category ID path parameter: a positive whole number, or a category alias.
- */
-// Accepts a numeric category id or an alias for lookup; matched by equality downstream, not shape.
-export const categoryIdSchema = zod
-	.string()
-	.trim()
-	.min(1)
-	.refine((value) => isValidIdNumber(parseInt(value)) || isValidCategoryAlias(value), 'invalid category ID');
 
 /**
  * An entity name: any string that is not blank.
@@ -38,71 +26,24 @@ export const organizationSchema = zod.string().trim().min(1);
 export const stringNotEmpty = zod.string().trim().min(1);
 
 /**
- * A query parameter holding a whole number of at least 1.
+ * A string holding a positive whole number written in decimal digits, such as `'1'` or `'42'`. The value stays a
+ * string; leading zeros are allowed. A string with a sign, decimal point, exponent, letter or whitespace is invalid,
+ * as is one whose value is 0.
  */
-export const positiveIntegerSchema = zod.string().superRefine((value, ctx) => {
-	const parsed = parseInt(value);
-	if (isNaN(parsed)) {
-		ctx.addIssue({
-			code: zod.ZodIssueCode.invalid_type,
-			expected: 'number',
-			received: 'nan',
-		});
-	}
-
-	if (parsed < 1) {
-		ctx.addIssue({
-			code: zod.ZodIssueCode.too_small,
-			minimum: 1,
-			inclusive: true,
-			type: 'number',
-		});
-	}
-});
-
-// The largest value of a PostgreSQL `serial` column, the type of every ID column
-const MAX_SERIAL_ID = 2_147_483_647;
-
-/**
- * Creates a schema for a database ID sent as a string: digits only, from 1 to 2,147,483,647.
- *
- * `description` names the ID in the error message, as `invalid <description>`.
- */
-// An ID must be digits only, so that `parseInt` and `Number` read the same value from it: `parseInt` reads '1e2' as 1
-// and '12abc' as 12, while `Number` reads them as 100 and NaN
-export const idSchema = (description: string) =>
-	zod
-		.string()
-		.trim()
-		.refine(
-			(value) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_SERIAL_ID,
-			`invalid ${description}`,
-		);
+export const positiveIntegerStringSchema = zod
+	.string()
+	.refine(
+		(value) => /^\d+$/.test(value) && Number(value) >= 1,
+		'invalid. Expected a string of digits holding a whole number of at least 1',
+	);
 
 /**
  * Query parameters for a page of results. Pages are 1-indexed, so the first page is `page=1`.
  */
 export const paginationQuerySchema = zod.object({
-	page: positiveIntegerSchema.optional(),
-	pageSize: positiveIntegerSchema.optional(),
+	page: positiveIntegerStringSchema.optional(),
+	pageSize: positiveIntegerStringSchema.optional(),
 });
-
-/**
- * Path parameters of a route under `/category/:categoryId`.
- */
-export const categoryPathParamsSchema = zod.object({
-	categoryId: categoryIdSchema,
-});
-export type CategoryPathParams = zod.input<typeof categoryPathParamsSchema>;
-
-/**
- * Path parameters of a route under `/category/:categoryId/organization/:organization`.
- */
-export const categoryOrganizationPathParamsSchema = zod.object({
-	categoryId: categoryIdSchema,
-	organization: organizationSchema,
-});
-export type CategoryOrganizationPathParams = zod.input<typeof categoryOrganizationPathParamsSchema>;
 
 /**
  * File formats accepted for uploaded data files and produced for downloads.
@@ -163,22 +104,3 @@ export type PaginatedResponse<TRecord> = {
 	pagination: PaginationMetadata;
 	records: TRecord[];
 };
-
-/**
- * Name and version identifying a dictionary.
- */
-export const dictionarySummarySchema = zod.object({
-	name: zod.string(),
-	version: zod.string(),
-});
-export type DictionarySummary = zod.infer<typeof dictionarySummarySchema>;
-
-/**
- * ID, name and alias identifying a category. `alias` is absent when the category has none.
- */
-export const categorySummarySchema = zod.object({
-	id: zod.number(),
-	name: zod.string(),
-	alias: zod.string().optional(),
-});
-export type CategorySummary = zod.infer<typeof categorySummarySchema>;
