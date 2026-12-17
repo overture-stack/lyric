@@ -104,6 +104,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 		const dictionaryRelations = getDictionarySchemaRelations(currentDictionary.schemas);
 
 		const recordDependents = await searchDirectDependents({
+			categoryId: foundRecordToDelete.dictionaryCategoryId,
 			data: foundRecordToDelete.data,
 			dictionaryRelations,
 			entityName: foundRecordToDelete.entityName,
@@ -512,6 +513,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 
 		if (filterOptions.view === VIEW_TYPE.Values.compound) {
 			recordsPaginated = await convertRecordsToCompoundDocuments({
+				categoryId: category.id,
 				dictionary: category.activeDictionary.dictionary,
 				records: recordsPaginated,
 				defaultCentricEntity: defaultCentricEntity,
@@ -588,6 +590,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 
 		if (filterOptions.view === VIEW_TYPE.Values.compound) {
 			recordsPaginated = await convertRecordsToCompoundDocuments({
+				categoryId: category.id,
 				dictionary: category.activeDictionary.dictionary,
 				records: recordsPaginated,
 				defaultCentricEntity: defaultCentricEntity,
@@ -673,6 +676,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 			// If no default centric entity is defined, the record's entity type will be used
 			if (!defaultCentricEntity || defaultCentricEntity === foundRecord.entityName) {
 				const [convertedRecord] = await convertRecordsToCompoundDocuments({
+					categoryId: category.id,
 					dictionary: category.activeDictionary.dictionary,
 					records: [recordResponse],
 					defaultCentricEntity: defaultCentricEntity,
@@ -744,6 +748,7 @@ const submittedData = (dependencies: BaseDependencies) => {
 
 			if (filterOptions.view === VIEW_TYPE.Values.compound) {
 				submittedDataResponse = await convertRecordsToCompoundDocuments({
+					categoryId: category.id,
 					dictionary: category.activeDictionary.dictionary,
 					records: submittedDataResponse,
 				});

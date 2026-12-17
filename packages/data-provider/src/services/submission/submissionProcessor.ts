@@ -201,6 +201,7 @@ const createSubmissionProcessor = (dependencies: BaseDependencies) => {
 	 * update data, grouped by entity, that represents the cascading changes needed for the
 	 * submission process.
 	 *
+	 * @param categoryId - The category of the submission data. Only dependents in this category are found.
 	 * @param dictionaryRelations - A mapping of entity names to their schema child nodes, representing relationships between entities.
 	 * @param organization - The organization identifier associated with the submission data.
 	 * @param submissionUpdateData - The submission data containing updates for various entities, mapped by entity names.
@@ -208,10 +209,12 @@ const createSubmissionProcessor = (dependencies: BaseDependencies) => {
 	 * and the value is an array of `SubmissionUpdateData` representing the dependent updates for that entity.
 	 */
 	const findUpdateDependents = async ({
+		categoryId,
 		dictionaryRelations,
 		organization,
 		submissionUpdateData,
 	}: {
+		categoryId: number;
 		dictionaryRelations: Record<string, SchemaChildNode[]>;
 		organization: string;
 		submissionUpdateData: Record<string, SubmissionUpdateData[]>;
@@ -238,12 +241,13 @@ const createSubmissionProcessor = (dependencies: BaseDependencies) => {
 						return { submissionUpdateData: submissionUpdateRecord, dependents: {} };
 					}
 
-					const directDependents = await getSubmittedDataFiltered(organization, filterDependents);
+					const directDependents = await getSubmittedDataFiltered(categoryId, organization, filterDependents);
 
 					const additionalDepends = (
 						await Promise.all(
 							directDependents.map((record) =>
 								searchDirectDependents({
+									categoryId,
 									data: record.data,
 									dictionaryRelations,
 									entityName: record.entityName,
@@ -808,6 +812,7 @@ const createSubmissionProcessor = (dependencies: BaseDependencies) => {
 			const dictionaryRelations = getDictionarySchemaRelations(currentDictionary.dictionary);
 
 			const foundDependentUpdates = await findUpdateDependents({
+				categoryId: submission.dictionaryCategory.id,
 				dictionaryRelations,
 				organization: submission.organization,
 				submissionUpdateData: { [schema.name]: filesDataProcessed },

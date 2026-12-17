@@ -12,8 +12,9 @@ const searchDataRelations = (dependencies: BaseDependencies) => {
 	const { logger } = dependencies;
 	/**
 	 * This function uses a dictionary children relations to query recursivaly
-	 * to return all SubmittedData that relates
+	 * to return all SubmittedData that relates, within the record's category and organization
 	 * @param input
+	 * @param {number} input.categoryId
 	 * @param {DataRecord} input.data
 	 * @param {Record<string, SchemaChildNode[]>} input.dictionaryRelations
 	 * @param {string} input.entityName
@@ -22,12 +23,14 @@ const searchDataRelations = (dependencies: BaseDependencies) => {
 	 * @returns {Promise<SubmittedData[]>}
 	 */
 	const searchDirectDependents = async ({
+		categoryId,
 		data,
 		dictionaryRelations,
 		entityName,
 		organization,
 		systemId,
 	}: {
+		categoryId: number;
 		data: DataRecord;
 		dictionaryRelations: Record<string, SchemaChildNode[]>;
 		entityName: string;
@@ -60,12 +63,13 @@ const searchDataRelations = (dependencies: BaseDependencies) => {
 				`Entity '${entityName}' has following dependencies filter'${JSON.stringify(filterData)}'`,
 			);
 
-			const directDependents = await getSubmittedDataFiltered(organization, filterData);
+			const directDependents = await getSubmittedDataFiltered(categoryId, organization, filterData);
 
 			const additionalDepend = (
 				await Promise.all(
 					directDependents.map((record) =>
 						searchDirectDependents({
+							categoryId,
 							data: record.data,
 							dictionaryRelations,
 							entityName: record.entityName,
