@@ -37,7 +37,7 @@ export interface SubmissionViewTableProps {
 }
 
 /**
- * Table to display the files AFTER it is sent to lyric. Errors are returned from lyric submission
+ * SubmissionTable displays the files it is sent to lyric as well as local files.
  * @param {SubmissionViewTableProps} props
  * @returns
  */
