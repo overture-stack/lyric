@@ -117,7 +117,7 @@ export const transformDataToTableFormat = (
 			file: summary.batchName,
 			entity: key,
 			record: summary.recordsCount,
-			status: DisplayRowStatus(submissionData.status, summary.errors), //TODO: Dynamicly change this action based of commit.action. API should return the error for this row, and display here
+			status: DisplayRowStatus(submissionData.status, summary.errors),
 			action: DisplayRowAction(summary.batchName, submissionData.status, disabled, apiHandlers),
 		})),
 	);
