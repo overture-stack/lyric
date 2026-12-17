@@ -2,6 +2,49 @@
 
 Each section covers one change to something you already use: what changed, who is affected, how to tell, and what to do. Sections are grouped by the release you are upgrading from.
 
+## Upgrading from 0.23.x
+
+<a id="foreign-key-category-scope"></a>
+
+### Records are related by foreign key only within their own category
+
+**What changed.** Lyric now finds the records related to a record by a dictionary foreign key only in that record's own category: the dependents a delete stages, the dependents an ID field edit updates, and the records `view=compound` nests. Before, a record in another category of the same organization, with the same entity name and a matching foreign key value, counted as related, so a delete could remove it, an ID field edit could change it, and a compound document could nest it.
+
+**Who is affected.** Deployments where two categories in one organization share an entity name and foreign key values, such as categories built from one dictionary.
+
+**How to tell.** A record changed this way is audited in its own category, under a submission from another category. This query lists every such delete and update, and returns no rows where none happened:
+
+```sql
+SELECT a.action, a.dictionary_category_id, a.organization, a.entity_name, a.system_id,
+       a.submission_id, s.dictionary_category_id AS submission_category_id, a.created_at
+FROM audit_submitted_data a
+JOIN submissions s ON s.id = a.submission_id
+WHERE a.action IN ('DELETE', 'UPDATE')
+  AND s.dictionary_category_id <> a.dictionary_category_id;
+```
+
+**What to do.** Upgrading does not restore what was changed. Each row's `data_diff` holds the values from before the change: submit a deleted record to its own category again, and edit an updated one back. A record submitted again gets a new `systemId`. Rebuild every index built from `view=compound` responses, since a document built before the upgrade can nest records from another category.
+
+<a id="get-submitted-data-filtered-category"></a>
+
+### `getSubmittedDataFiltered` takes a category ID
+
+**What changed.** `provider().repositories.submittedData.getSubmittedDataFiltered` takes the category ID as a new first argument, and returns only records of that category.
+
+```ts
+// Before
+await repositories.submittedData.getSubmittedDataFiltered(organization, filterData);
+
+// After
+await repositories.submittedData.getSubmittedDataFiltered(categoryId, organization, filterData);
+```
+
+**Who is affected.** Applications that call `getSubmittedDataFiltered` directly. Lyric's own routes need no change.
+
+**How to tell.** TypeScript reports the call as an error. From JavaScript, a call with the previous arguments rejects with a `TypeError`.
+
+**What to do.** Pass the ID of the category whose records you want as the first argument.
+
 ## Upgrading from 0.22.x
 
 <a id="worker-pool-max-workers"></a>
