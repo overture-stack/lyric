@@ -2,7 +2,7 @@ import { CircleCheck, Info, TriangleAlert } from 'lucide-react';
 
 import { SubmissionStatus } from '@overture-stack/lyric';
 
-const DisplayRowStatus = (status: SubmissionStatus, error?: string) => {
+const DisplayRowStatus = (status: SubmissionStatus, numOfErrors?: number) => {
 	switch (status) {
 		case 'VALID':
 		case 'VALIDATING':
@@ -24,7 +24,7 @@ const DisplayRowStatus = (status: SubmissionStatus, error?: string) => {
 			return (
 				<div className="flex gap-2 items-center">
 					<TriangleAlert size={15} className="text-red-500" />
-					<p>{error ?? 'ERROR'}</p>
+					<p>{`${numOfErrors} Fields with record validation errors`}</p>
 				</div>
 			);
 		default:

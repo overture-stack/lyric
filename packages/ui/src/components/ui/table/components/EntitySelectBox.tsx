@@ -3,6 +3,7 @@ import { SchemasDictionary } from '@overture-stack/lyric';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../select/select';
 
 type EntitySelectBoxType = {
+	defaultValue?: string;
 	dictionary: SchemasDictionary;
 	placeholder?: string;
 	disabled?: boolean;
@@ -10,6 +11,7 @@ type EntitySelectBoxType = {
 
 // TODO: pass default value based off dictionary entity and submitted file name
 const EntitySelectBox = ({
+	defaultValue,
 	dictionary,
 	placeholder = 'Select an entity...',
 	disabled = false,
@@ -18,7 +20,7 @@ const EntitySelectBox = ({
 
 	return (
 		<div className="w-full pr-2">
-			<Select disabled={disabled}>
+			<Select disabled={disabled} defaultValue={defaultValue}>
 				<SelectTrigger className="w-full">
 					<SelectValue placeholder={placeholder} />
 				</SelectTrigger>

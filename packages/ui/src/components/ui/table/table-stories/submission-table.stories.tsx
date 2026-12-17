@@ -35,19 +35,15 @@ export const NewSubmissionControlled: Story = {
 		};
 
 		const deleteHandler = (id: number | string) => {
-			// TODO: put request to remove selected field
 			console.log('DELETE---', id);
 		};
 		const downloadFileHandler = (id: number | string) => {
-			// TODO: endpoint to download by filename
 			console.log('DOWNLOAD---', id);
 		};
 		const downloadErrorFileHandler = (id: number | string) => {
-			// TODO: endpoint to download error for specific by file
 			console.log('DOWNLOAD-ERROR---', id);
 		};
 		const changeEntityHandler = (id: number | string, entity: string) => {
-			// TODO: endpoint to download error for specific by file
 			console.log('CHANGE-ENTITY--', id, entity);
 		};
 

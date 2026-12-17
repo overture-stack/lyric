@@ -9,7 +9,7 @@ import { cn } from 'cn';
 import { ArrowBigDown, ArrowBigRight } from 'lucide-react';
 import { Fragment, ReactNode, useMemo } from 'react';
 
-import { SchemasDictionary, SubmissionDataSummaryRepositoryRecord } from '@overture-stack/lyric';
+import { SchemasDictionary, SubmissionSummaryResponse } from '@overture-stack/lyric';
 
 import { Button } from '../button.js';
 import DisplayRowAction from './components/DisplayRowAction.js';
@@ -37,7 +37,7 @@ const transformDataToTableFormat = (
 	dictionary: SchemasDictionary,
 	fileActions: FileActionType[],
 	apiHandlers: ApiHandlers,
-	submissionData?: SubmissionDataSummaryRepositoryRecord,
+	submissionData?: SubmissionSummaryResponse,
 ): UploadTableRow[] => {
 	const transformedActions = fileActions.map((currentAction) => ({
 		file: currentAction.fileName,
@@ -57,13 +57,15 @@ const transformDataToTableFormat = (
 	}
 	const disabled = submissionData.status === 'COMMITTING' || submissionData.status === 'VALIDATING';
 
-	const transformedSubmissionData = Object.entries(inserts).map(([_, summary]) => ({
-		file: summary.batchName, // no file info in inserts — mocked
-		entity: EntitySelectBox({ dictionary, disabled }),
-		record: summary.recordsCount,
-		status: DisplayRowStatus(submissionData.status), //TODO: Dynamicly change this action based of commit.action. API should return the error for this row, and display here
-		action: DisplayRowAction(summary.batchName, submissionData.status, disabled, apiHandlers),
-	}));
+	const transformedSubmissionData = Object.entries(inserts).flatMap(([key, summaries]) =>
+		summaries.map((summary) => ({
+			file: summary.batchName,
+			entity: key,
+			record: summary.recordsCount,
+			status: DisplayRowStatus(submissionData.status, summary.errors), //TODO: Dynamicly change this action based of commit.action. API should return the error for this row, and display here
+			action: DisplayRowAction(summary.batchName, submissionData.status, disabled, apiHandlers),
+		})),
+	);
 	// Logic to map inserts errors to status
 	return [...transformedActions, ...transformedSubmissionData];
 };
@@ -72,7 +74,7 @@ export interface SubmissionViewTableProps {
 	dictionary: SchemasDictionary;
 	fileActions: FileActionType[];
 	handlers: ApiHandlers;
-	submissionResponse?: SubmissionDataSummaryRepositoryRecord;
+	submissionResponse?: SubmissionSummaryResponse;
 	styles?: {
 		headerRowStyles?: string | undefined;
 		headerCellStyles?: string | undefined;

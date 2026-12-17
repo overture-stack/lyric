@@ -1,4 +1,4 @@
-import { SchemasDictionary } from '@overture-stack/lyric';
+import { SchemasDictionary, SubmissionSummaryResponse } from '@overture-stack/lyric';
 
 export const validResponse = {
 	id: 1,
@@ -400,42 +400,69 @@ export const errorSummaryMock = [
 	},
 ];
 
-export const validatedResponse = {
+export const validatedResponse: SubmissionSummaryResponse = {
 	id: 1,
 	data: {
 		inserts: {
-			treatment: {
-				batchName: 'treatment.tsv',
-				recordsCount: 3,
-			},
-			participant: {
-				batchName: 'participant.tsv',
-				recordsCount: 5,
-			},
+			participant: [
+				{
+					batchName: 'submission-2026-12-14T18:17:21.547Z.json',
+					errors: 3,
+					fileId: 1,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+				{
+					batchName: 'submission-2026-12-14T18:17:50.897Z.json',
+					errors: 3,
+					fileId: 4,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+			],
+			diagnosis: [
+				{
+					batchName: 'submission-2026-12-14T18:17:21.558Z.json',
+					errors: 3,
+					fileId: 2,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+				{
+					batchName: 'submission-2026-12-14T18:17:50.891Z.json',
+					errors: 3,
+					fileId: 3,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+			],
+			treatment: [
+				{
+					batchName: 'submission-2026-12-14T18:32:30.741Z.json',
+					errors: 0,
+					fileId: 5,
+					isSystemGenerated: false,
+					recordsCount: 3,
+				},
+			],
 		},
+		updates: {},
+		deletes: {},
+		totalRecords: 15,
+		errors: 12,
 	},
 	dictionary: {
-		name: 'test_pcgl_schema',
+		name: 'prod_pcgl_schema',
 		version: '1.20',
 	},
 	dictionaryCategory: {
 		id: 1,
-		name: 'TEST_CATEGORY_1',
+		name: 'PCGL_TEST_CATEGORY',
 	},
-	errors: {
-		inserts: {
-			treatment: {
-				recordsCount: 3,
-			},
-			participant: {
-				recordsCount: 4,
-			},
-		},
-	},
-	organization: 'TEST_CATEGORY_1',
-	status: 'COMMITTED',
-	createdAt: new Date(),
-	createdBy: '',
-	updatedAt: new Date(),
-	updatedBy: '',
+	organization: 'PCGLST0001',
+	status: 'INVALID',
+	createdAt: '2026-12-14T18:17:21.527Z',
+	createdBy: 'PCGL100086',
+	updatedAt: '2026-12-14T18:32:30.808Z',
+	updatedBy: 'PCGL100086',
 };
