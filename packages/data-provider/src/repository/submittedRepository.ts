@@ -533,8 +533,9 @@ const repository = (dependencies: BaseDependencies) => {
 		},
 
 		/**
-		 * Query to retrieve submitted data filtered by JSONB field on an organization
+		 * Query to retrieve submitted data filtered by JSONB field in a category and organization
 		 * Returns an array of SubmittedData records found or an empty array if there are no matching records
+		 * @param {number} categoryId Only records of this category are matched
 		 * @param {string} organization
 		 * @param {Object} filterData
 		 * @param {string} filterData.entityName
@@ -543,6 +544,7 @@ const repository = (dependencies: BaseDependencies) => {
 		 * @returns {Promise<SubmittedData[]>}
 		 */
 		getSubmittedDataFiltered: async (
+			categoryId: number,
 			organization: string,
 			filterData: {
 				entityName: string;
@@ -559,7 +561,11 @@ const repository = (dependencies: BaseDependencies) => {
 
 			try {
 				return await db.query.submittedData.findMany({
-					where: and(or(...sqlDataFilter), eq(submittedData.organization, organization)),
+					where: and(
+						or(...sqlDataFilter),
+						eq(submittedData.dictionaryCategoryId, categoryId),
+						eq(submittedData.organization, organization),
+					),
 				});
 			} catch (error) {
 				logger.error(LOG_MODULE, `Failed querying SubmittedData`, error);

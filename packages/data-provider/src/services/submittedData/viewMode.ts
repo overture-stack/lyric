@@ -15,10 +15,12 @@ const viewMode = (dependencies: BaseDependencies) => {
 	const { logger } = dependencies;
 
 	const convertRecordsToCompoundDocuments = async ({
+		categoryId,
 		dictionary,
 		records,
 		defaultCentricEntity,
 	}: {
+		categoryId: number;
 		dictionary: Schema[];
 		records: SubmittedDataResponse[];
 		defaultCentricEntity?: string;
@@ -31,6 +33,7 @@ const viewMode = (dependencies: BaseDependencies) => {
 			records.map(async (record) => {
 				try {
 					const childNodes = await traverseChildNodes({
+						categoryId,
 						data: record.data,
 						entityName: record.entityName,
 						organization: record.organization,
@@ -39,6 +42,7 @@ const viewMode = (dependencies: BaseDependencies) => {
 					});
 
 					const parentNodes = await traverseParentNodes({
+						categoryId,
 						data: record.data,
 						entityName: record.entityName,
 						organization: record.organization,
@@ -63,6 +67,7 @@ const viewMode = (dependencies: BaseDependencies) => {
 	 * and tree node structure, then filters and queries dependent records recursively, constructing a nested
 	 * structure of related data.
 	 *
+	 * @param categoryId - The category of the current data record. Only related records in this category are found.
 	 * @param data - The current data record to traverse.
 	 * @param entityName - The name of the entity (schema) associated with the current data.
 	 * @param organization - The organization to which the data belongs.
@@ -74,12 +79,14 @@ const viewMode = (dependencies: BaseDependencies) => {
 	 *
 	 */
 	const traverseParentNodes = async ({
+		categoryId,
 		data,
 		entityName,
 		organization,
 		schemaCentric,
 		treeNode,
 	}: {
+		categoryId: number;
 		data: DataRecordNested;
 		entityName: string;
 		organization: string;
@@ -106,7 +113,7 @@ const viewMode = (dependencies: BaseDependencies) => {
 			`Entity '${entityName}' has following dependencies filter '${JSON.stringify(filterData)}'`,
 		);
 
-		const directDependants = await getSubmittedDataFiltered(organization, [filterData]);
+		const directDependants = await getSubmittedDataFiltered(categoryId, organization, [filterData]);
 
 		const groupedDependants = groupByEntityName(directDependants);
 
@@ -115,6 +122,7 @@ const viewMode = (dependencies: BaseDependencies) => {
 			const additionalRecordsForEntity = await Promise.all(
 				records.map(async (record) => {
 					const additional = await traverseParentNodes({
+						categoryId,
 						data: record.data,
 						entityName: record.entityName,
 						organization: record.organization,
@@ -139,6 +147,7 @@ const viewMode = (dependencies: BaseDependencies) => {
 	 * and tree node structure, then filters and queries dependent records recursively, constructing a nested
 	 * structure of related data.
 	 *
+	 * @param categoryId - The category of the current data record. Only related records in this category are found.
 	 * @param data - The current data record to traverse.
 	 * @param entityName - The name of the entity (schema) associated with the current data.
 	 * @param organization - The organization to which the data belongs.
@@ -150,12 +159,14 @@ const viewMode = (dependencies: BaseDependencies) => {
 	 *
 	 */
 	const traverseChildNodes = async ({
+		categoryId,
 		data,
 		entityName,
 		organization,
 		schemaCentric,
 		treeNode,
 	}: {
+		categoryId: number;
 		data: DataRecordNested;
 		entityName: string;
 		organization: string;
@@ -186,7 +197,7 @@ const viewMode = (dependencies: BaseDependencies) => {
 			`Entity '${entityName}' has following dependencies filter '${JSON.stringify(filterData)}'`,
 		);
 
-		const directDependants = await getSubmittedDataFiltered(organization, filterData);
+		const directDependants = await getSubmittedDataFiltered(categoryId, organization, filterData);
 
 		const groupedDependants = groupByEntityName(directDependants);
 
@@ -198,6 +209,7 @@ const viewMode = (dependencies: BaseDependencies) => {
 			const additionalRecordsForEntity = await Promise.all(
 				records.map(async (record) => {
 					const additional = await traverseChildNodes({
+						categoryId,
 						data: record.data,
 						entityName: record.entityName,
 						organization: record.organization,
