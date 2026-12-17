@@ -43,8 +43,8 @@ export const NewSubmissionControlled: Story = {
 		const downloadErrorFileHandler = (id: number | string) => {
 			console.log('DOWNLOAD-ERROR---', id);
 		};
-		const changeEntityHandler = (id: number | string, entity: string) => {
-			console.log('CHANGE-ENTITY--', id, entity);
+		const changeEntityHandler = (id: string | number, entity: string) => {
+			setFiles((prev) => prev.map((file) => (file.id === id ? { ...file, selectedEntity: entity } : file)));
 		};
 
 		const onValidateHandler = () => {

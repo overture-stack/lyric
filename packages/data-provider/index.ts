@@ -58,6 +58,7 @@ export {
 
 // utils
 export * from './src/utils/dictionaryUtils.js';
+export * from './src/utils/submissionResponseParser.js';
 export * from './src/utils/submissionUtils.js';
 export * from './src/utils/submittedDataUtils.js';
 export * from './src/utils/types.js';
