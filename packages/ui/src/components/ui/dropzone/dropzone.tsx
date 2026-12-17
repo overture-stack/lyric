@@ -27,8 +27,9 @@ const Dropzone = React.forwardRef<HTMLDivElement, DropzoneProps>(
 							<input {...getInputProps()} />
 							<div className="flex flex-wrap justify-center w-100 items-center mx-auto gap-4">
 								<div>{instructionsText}</div>
-								<Button variant="white" onClick={() => dropzoneRef.current?.open()} icon={<FilePlus />}>
+								<Button variant="secondary" onClick={() => dropzoneRef.current?.open()}>
 									{buttonText}
+									<FilePlus />
 								</Button>
 							</div>
 						</div>

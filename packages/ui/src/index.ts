@@ -8,7 +8,7 @@ export {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from './components/ui/breadcrumb/breadcrumb';
-export { Button, type ButtonProps, buttonVariants } from './components/ui/button';
+export { Button, buttonVariants } from './components/ui/button';
 export {
 	Combobox,
 	ComboboxChip,
@@ -51,3 +51,6 @@ export {
 } from './components/ui/input/input-group';
 export { Textarea } from './components/ui/input/textarea';
 export * from './components/ui/pill/pill';
+export { DataTable } from './components/ui/table/DataTable';
+export { SubmissionTable } from './components/ui/table/SubmissionTable';
+export { useSubmissionFiles, type UseSubmissionFilesReturn } from './components/ui/table/useSubmissionFiles';

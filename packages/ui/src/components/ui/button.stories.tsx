@@ -33,10 +33,12 @@ export const Default: Story = {
 };
 
 export const DefaultWithIcon: Story = {
-	args: {
-		variant: 'default',
-		icon: <Download />,
-	},
+	render: () => (
+		<Button variant="default">
+			<Download />
+			{'Download File'}
+		</Button>
+	),
 };
 
 export const Disabled: Story = {
