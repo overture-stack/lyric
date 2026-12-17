@@ -27,6 +27,7 @@ export interface SubmissionViewTableProps {
 	dictionary: SchemasDictionary;
 	fileActions: FileActionType[];
 	handlers: ApiHandlers;
+	onFileActionsChange: (files: FileActionType[]) => void;
 	submissionResponse?: SubmissionSummaryResponse;
 	styles?: {
 		headerRowStyles?: string | undefined;
@@ -45,6 +46,7 @@ export function SubmissionTable({
 	fileActions,
 	submissionResponse,
 	handlers,
+	onFileActionsChange,
 	styles,
 }: SubmissionViewTableProps) {
 	const isNewSubmission = submissionResponse === undefined;
@@ -108,11 +110,11 @@ export function SubmissionTable({
 						deleteHandler: handlers.deleteHandler,
 						downloadFileHandler: handlers.downloadFileHandler,
 						downloadErrorFileHandler: handlers.downloadErrorFileHandler,
-						changeEntityHandler: handlers.changeEntityHandler,
 					},
+					onFileActionsChange,
 					submissionResponse,
 				),
-			[dictionary, submissionResponse, fileActions],
+			[dictionary, submissionResponse, fileActions, onFileActionsChange],
 		),
 		getRowCanExpand: () => true,
 	});

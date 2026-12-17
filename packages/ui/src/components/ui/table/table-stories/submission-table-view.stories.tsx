@@ -23,7 +23,6 @@ const defaultHandler = {
 	deleteHandler: () => {},
 	downloadFileHandler: () => {},
 	downloadErrorFileHandler: () => {},
-	changeEntityHandler: (_: string | number, __: string) => {},
 };
 
 // RESPONSE FROM SERVER
@@ -33,6 +32,7 @@ export const ValidTable: Story = {
 		dictionary: testDictionary,
 		fileActions: [],
 		handlers: defaultHandler,
+		onFileActionsChange: () => {},
 	},
 };
 export const ValidatingTable: Story = {
@@ -41,6 +41,7 @@ export const ValidatingTable: Story = {
 		dictionary: testDictionary,
 		fileActions: [],
 		handlers: defaultHandler,
+		onFileActionsChange: () => {},
 	},
 };
 
@@ -50,6 +51,7 @@ export const CommitingTable: Story = {
 		dictionary: testDictionary,
 		fileActions: [],
 		handlers: defaultHandler,
+		onFileActionsChange: () => {},
 	},
 };
 
@@ -59,8 +61,15 @@ export const CommitedTable: Story = {
 		dictionary: testDictionary,
 		fileActions: [],
 		handlers: defaultHandler,
+		onFileActionsChange: () => {},
 	},
 };
 export const InvalidTable: Story = {
-	args: { submissionResponse: invalidResponse, dictionary: testDictionary, fileActions: [], handlers: defaultHandler },
+	args: {
+		submissionResponse: invalidResponse,
+		dictionary: testDictionary,
+		fileActions: [],
+		handlers: defaultHandler,
+		onFileActionsChange: () => {},
+	},
 };

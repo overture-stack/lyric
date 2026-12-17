@@ -63,7 +63,6 @@ export type ApiHandlers = {
 	deleteHandler: (id: string | number) => void;
 	downloadFileHandler: (id: string | number) => void;
 	downloadErrorFileHandler: (id: string | number) => void;
-	changeEntityHandler: (id: string | number, entity: string) => void;
 };
 
 export const FILE_ACTION = {

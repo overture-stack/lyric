@@ -63,12 +63,14 @@ export const getFileValidationStatus = (
  * @param dictionary - Dictionary the submissionData is associated to.
  * @param fileActions - Locally staged file actions.
  * @param apiHandlers - Handlers for row-level actions.
+ * @param onFileActionsChange - Called with the updated file list when a locally staged file is removed.
  * @param submissionData - Incoming submission summary from the API. NOTE: Likely to change based on new lyric API changes.
  */
 export const transformDataToTableFormat = (
 	dictionary: SchemasDictionary,
 	fileActions: FileActionType[],
 	apiHandlers: ApiHandlers,
+	onFileActionsChange: (files: FileActionType[]) => void,
 	submissionData?: SubmissionSummaryResponse,
 ): UploadTableRow[] => {
 	const transformedActions = fileActions.map((currentAction) => {
@@ -84,11 +86,19 @@ export const transformDataToTableFormat = (
 				dictionary,
 				disabled: false,
 				defaultValue: resolvedEntity,
-				onValueChange: (value: string) => apiHandlers.changeEntityHandler(currentAction.id, value),
+				onValueChange: (value: string) =>
+					onFileActionsChange(
+						fileActions.map((localFile) =>
+							localFile.id === currentAction.id ? { ...localFile, selectedEntity: value } : localFile,
+						),
+					),
 			}),
 			record: 0, // TODO: need a way to read rows in UI
 			status: getFileValidationStatus(currentAction.fileName, resolvedEntity, dictionary),
-			action: DisplayRowAction(currentAction.fileName, 'VALIDATING', false, apiHandlers),
+			action: DisplayRowAction(currentAction.fileName, 'VALIDATING', false, {
+				...apiHandlers,
+				deleteHandler: () => onFileActionsChange(fileActions.filter((f) => f.id !== currentAction.id)),
+			}),
 		};
 	});
 

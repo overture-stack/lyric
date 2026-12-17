@@ -35,6 +35,7 @@ export const NewSubmissionControlled: Story = {
 		};
 
 		const deleteHandler = (id: number | string) => {
+			// Only called for remote files. Local file removal is handled by onFileActionsChange.
 			console.log('DELETE---', id);
 		};
 		const downloadFileHandler = (id: number | string) => {
@@ -43,10 +44,6 @@ export const NewSubmissionControlled: Story = {
 		const downloadErrorFileHandler = (id: number | string) => {
 			console.log('DOWNLOAD-ERROR---', id);
 		};
-		const changeEntityHandler = (id: string | number, entity: string) => {
-			setFiles((prev) => prev.map((file) => (file.id === id ? { ...file, selectedEntity: entity } : file)));
-		};
-
 		const onValidateHandler = () => {
 			console.log('upload---', files);
 		};
@@ -56,11 +53,11 @@ export const NewSubmissionControlled: Story = {
 				<SubmissionTable
 					dictionary={testDictionary}
 					fileActions={files}
+					onFileActionsChange={setFiles}
 					handlers={{
 						deleteHandler,
 						downloadFileHandler,
 						downloadErrorFileHandler,
-						changeEntityHandler,
 					}}
 				/>
 				<input type="file" onChange={handleFileChange} accept="image/*,.pdf,.txt,.csv,.tsv" />
@@ -92,7 +89,7 @@ export const WithExistingSubmissionControlled: Story = {
 		};
 
 		const deleteHandler = (id: number | string) => {
-			// TODO: put request to remove selected field
+			// Only called for remote files. Local file removal is handled by onFileActionsChange.
 			console.log('DELETE---', id);
 		};
 		const downloadFileHandler = (id: number | string) => {
@@ -103,11 +100,6 @@ export const WithExistingSubmissionControlled: Story = {
 			// TODO: endpoint to download error for specific by file
 			console.log('DOWNLOAD-ERROR---', id);
 		};
-		const changeEntityHandler = (id: number | string, entity: string) => {
-			// TODO: endpoint to download error for specific by file
-			console.log('CHANGE-ENTITY--', id, entity);
-		};
-
 		const onValidateHandler = () => {
 			console.log('upload---', files);
 		};
@@ -118,11 +110,11 @@ export const WithExistingSubmissionControlled: Story = {
 					dictionary={testDictionary}
 					submissionResponse={validatedResponse}
 					fileActions={files}
+					onFileActionsChange={setFiles}
 					handlers={{
 						deleteHandler,
 						downloadFileHandler,
 						downloadErrorFileHandler,
-						changeEntityHandler,
 					}}
 				/>
 				<input type="file" onChange={handleFileChange} accept="image/*,.pdf,.txt,.csv,.tsv" />
