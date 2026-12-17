@@ -240,6 +240,10 @@ export const findInvalidRecordErrorsBySchemaName = (
 /**
  * Returns a filter to query the database used to find dependents records when the update record involves changes of an primary ID field
  *
+ * Each filter names the child entity and its field (`dataField`) holding the parent's old value (`dataValue`), and
+ * the parent's field (`parentDataField`) that field references. The child's and the parent's fields can have
+ * different names.
+ *
  * @param schemaRelations An array of `SchemaChildNode` representing the schema relations for the entity. Each node contains information about parent-child relationships.
  * @param updateRecord The update record containing old and new data. The function checks the `old` data to identify fields involved in the relationship.
  * @returns
@@ -251,17 +255,20 @@ export const filterRelationsForPrimaryIdUpdate = (
 	entityName: string;
 	dataField: string;
 	dataValue: string | undefined;
+	parentDataField: string;
 }[] => {
 	return (
 		schemaRelations
 			.filter((childNode) => childNode.parent?.fieldName)
-			// To identify if the update involves an ID field
-			.filter((childNode) => updateRecord.old && updateRecord.old[childNode.fieldName])
+			// To identify if the update involves an ID field. The update record belongs to the parent entity, so it is
+			// read by the parent's field name
+			.filter((childNode) => updateRecord.old && updateRecord.old[childNode.parent.fieldName])
 			.map((childNode) => {
 				return {
 					entityName: childNode.schemaName,
 					dataField: childNode.fieldName,
-					dataValue: updateRecord.old[childNode.fieldName]?.toString(),
+					dataValue: updateRecord.old[childNode.parent.fieldName]?.toString(),
+					parentDataField: childNode.parent.fieldName,
 				};
 			})
 	);
@@ -363,7 +370,8 @@ export const mapInsertDataToRecordReferences = (
  *
  * @param params
  * @param param.dependentData A record where each key is an entity name and each value is an array of `SubmittedData` objects.
- * @param param.filterEntity An array of filter criteria where each entry contains an `entityName`, `dataField`, and `dataValue` to filter.
+ * @param param.filterEntity An array of filter criteria where each entry contains an `entityName`, `dataField`, and `dataValue` to filter,
+ * and the `parentDataField` in `newDataRecord` that holds the new value for `dataField`.
  * @param param.newDataRecord A record containing new data values to be applied to the filtered entities.
  * @returns The updates grouped by entity name. A dependent of an entity with no entry in `filterEntity` has nothing to
  * change, so it gets no update, and an entity left with no updates is omitted.
@@ -378,6 +386,7 @@ export const mapGroupedUpdateSubmissionData = ({
 		entityName: string;
 		dataField: string;
 		dataValue: string | undefined;
+		parentDataField: string;
 	}[];
 	newDataRecord: DataRecord;
 }): Record<string, SubmissionUpdateData[]> => {
@@ -387,7 +396,7 @@ export const mapGroupedUpdateSubmissionData = ({
 				.map((item) => {
 					const filter = filterEntity.find((filter) => filter.entityName === item.entityName);
 					const oldValue = filter ? { [filter.dataField]: filter.dataValue } : {};
-					const newValue = filter ? { [filter.dataField]: newDataRecord[filter.dataField] } : {};
+					const newValue = filter ? { [filter.dataField]: newDataRecord[filter.parentDataField] } : {};
 					return { systemId: item.systemId, old: oldValue, new: newValue };
 				})
 				// A dependent found only through another dependent, such as a grandchild of the updated record, has no
