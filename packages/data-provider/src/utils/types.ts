@@ -28,9 +28,15 @@ export {
 	type AuditPaginatedResponse,
 	type AuditQueryParams,
 } from '../schemas/audit.js';
-export type { CategorySummary } from '../schemas/category.js';
+export type { CategoryDetailsResponse, CategorySummary } from '../schemas/category.js';
 export type { DataRecordNested, PaginatedResponse, PaginationMetadata, SortKey } from '../schemas/common.js';
-export type { DictionarySummary } from '../schemas/dictionary.js';
+export type { DictionarySummary, RegisterDictionaryResult } from '../schemas/dictionary.js';
+export {
+	MIGRATION_STATUS,
+	type MigrationAuditRecord,
+	type MigrationStatus,
+	type MigrationSummaryResponse,
+} from '../schemas/migration.js';
 export {
 	type SubmittedDataPaginatedResponse,
 	type SubmittedDataResponse,
@@ -76,9 +82,6 @@ export type SubmissionListOptions = {
 	sort: SortKey<SubmissionSortField>[];
 };
 
-export const MIGRATION_STATUS = zod.enum(['IN_PROGRESS', 'COMPLETED', 'FAILED']);
-export type MigrationStatus = zod.infer<typeof MIGRATION_STATUS>;
-
 /**
  * Audit Raw Data from Repository
  */
@@ -114,20 +117,6 @@ export type AuditFilterOptions = PaginationOptions & {
  * Map of entity name to the file and schema that were resolved for that entity during submission
  */
 export type FileSchemaMap = Record<string, { files: Express.Multer.File[]; schema: Schema }>;
-
-/**
- * Response type on Register new Dictionary
- */
-export type RegisterDictionaryResult = {
-	alias?: string;
-	categoryId: number;
-	categoryName: string;
-	name: string;
-	version: string;
-	migrationId?: number;
-};
-
-export type MigrationAuditRecord = Omit<AuditRepositoryRecord, 'action' | 'submissionId'>;
 
 export type { Schema, SchemasDictionary };
 
@@ -177,22 +166,6 @@ export type EntityData = Record<string, DataRecord[]>;
 export type GroupedDataSubmission = {
 	submittedDataByEntityName: Record<string, Array<NewSubmittedData | SubmittedData>>;
 	schemaDataByEntityName: Record<string, DataRecord[]>;
-};
-
-/**
- * Response type for the Get Category Details endpoint.
- */
-export type CategoryDetailsResponse = {
-	/** Not present if the category has no alias assigned. */
-	alias?: string;
-	createdAt: string;
-	createdBy: string;
-	dictionary?: DictionarySummary;
-	id: number;
-	name: string;
-	organizations: string[];
-	updatedAt: string;
-	updatedBy: string;
 };
 
 export type DeleteSubmittedData = {

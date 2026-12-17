@@ -80,6 +80,14 @@ export const dataRecordValueSchema = zod.union([
 export const dataRecordSchema = zod.record(dataRecordValueSchema);
 
 /**
+ * The values of a record's changed fields before and after the change.
+ */
+export const dataDiffSchema = zod.object({
+	old: dataRecordSchema,
+	new: dataRecordSchema,
+});
+
+/**
  * A data record whose fields can also hold other data records, alone or in arrays.
  */
 export type DataRecordNested = {

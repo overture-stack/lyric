@@ -1,6 +1,6 @@
 // Entry point of `@overture-stack/lyric/schemas`, for clients of the HTTP API such as a browser UI. Every file it
-// reaches may import, at runtime, only `zod`, `@overture-stack/sqon-builder` and other files that follow the same rule;
-// `import type` is not limited.
+// reaches may import, at runtime, only `zod`, `@overture-stack/sqon-builder`, `@overture-stack/lectern-dictionary` and
+// other files that follow the same rule; `import type` is not limited.
 // `test/unit/schemasExports.spec.ts` checks this.
 
 export {
@@ -12,10 +12,14 @@ export {
 	auditPaginatedResponseSchema,
 	type AuditQueryParams,
 	auditQuerySchema,
-	dataDiffSchema,
 } from './schemas/audit.js';
 export {
+	type CategoryAliasAssignBody,
+	categoryAliasAssignBodySchema,
+	type CategoryDetailsResponse,
+	categoryDetailsResponseSchema,
 	categoryIdSchema,
+	categoryListResponseSchema,
 	type CategoryOrganizationPathParams,
 	categoryOrganizationPathParamsSchema,
 	type CategoryPathParams,
@@ -25,6 +29,7 @@ export {
 } from './schemas/category.js';
 export {
 	booleanSchema,
+	dataDiffSchema,
 	type DataRecordNested,
 	dataRecordNestedSchema,
 	dataRecordSchema,
@@ -42,7 +47,36 @@ export {
 	SUPPORTED_FILE_EXTENSIONS,
 	type SupportedFileExtension,
 } from './schemas/common.js';
-export { type DictionarySummary, dictionarySummarySchema } from './schemas/dictionary.js';
+export {
+	type DictionaryRegisterBody,
+	dictionaryRegisterBodySchema,
+	type DictionaryRegisterQueryParams,
+	dictionaryRegisterQuerySchema,
+	type DictionaryResponse,
+	dictionaryResponseSchema,
+	type DictionarySummary,
+	dictionarySummarySchema,
+	type DictionaryTemplatesQueryParams,
+	dictionaryTemplatesQuerySchema,
+	type RegisterDictionaryResult,
+	registerDictionaryResultSchema,
+} from './schemas/dictionary.js';
+export {
+	MIGRATION_STATUS,
+	type MigrationAuditRecord,
+	migrationAuditRecordSchema,
+	type MigrationIdPathParams,
+	migrationIdPathParamsSchema,
+	type MigrationRecordsQueryParams,
+	migrationRecordsQuerySchema,
+	migrationRecordsResponseSchema,
+	type MigrationsByCategoryQueryParams,
+	migrationsByCategoryQuerySchema,
+	migrationsByCategoryResponseSchema,
+	type MigrationStatus,
+	type MigrationSummaryResponse,
+	migrationSummaryResponseSchema,
+} from './schemas/migration.js';
 export {
 	ACTIVE_SUBMISSION_STATUS,
 	type ActiveSubmissionStatus,
@@ -58,6 +92,7 @@ export {
 	deleteSubmissionResultSchema,
 	type DeleteSubmittedDataResult,
 	deleteSubmittedDataResultSchema,
+	type EditDataBody,
 	editDataBodySchema,
 	type EntityDataQueryParams,
 	entityDataQuerySchema,
@@ -104,6 +139,7 @@ export {
 	submissionStatusSchema,
 	type SubmissionSummaryResponse,
 	submissionSummaryResponseSchema,
+	type SubmitDataBody,
 	submitDataBodySchema,
 	type SubmitDataResult,
 	submitDataResultSchema,
@@ -136,3 +172,11 @@ export {
 	type SubmissionRecordActionType,
 	type SubmissionRecordState,
 } from './utils/submissionTypes.js';
+export {
+	type RecordExistsResponse,
+	recordExistsResponseSchema,
+	type ValidationPathParams,
+	validationPathParamsSchema,
+	type ValidationQueryParams,
+	validationQuerySchema,
+} from './schemas/validation.js';

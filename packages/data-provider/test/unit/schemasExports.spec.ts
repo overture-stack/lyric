@@ -11,7 +11,7 @@ import * as schemasExports from '../../src/schemasExports.js';
 const ENTRY_POINT = fileURLToPath(new URL('../../src/schemasExports.ts', import.meta.url));
 
 // Packages that the files reached from the entry point may import at runtime
-const ALLOWED_PACKAGES = ['@overture-stack/sqon-builder', 'zod'];
+const ALLOWED_PACKAGES = ['@overture-stack/lectern-dictionary', '@overture-stack/sqon-builder', 'zod'];
 
 // An import or re-export whose names are all types is removed from the compiled JavaScript
 const isTypeOnly = (statement: ts.ImportDeclaration | ts.ExportDeclaration): boolean => {
@@ -78,7 +78,7 @@ const getRuntimePackages = (entryPoint: string): string[] => {
 };
 
 describe('schemas entry point', () => {
-	it('imports no package at runtime other than zod and sqon-builder', () => {
+	it('imports no package at runtime other than zod, sqon-builder and lectern-dictionary', () => {
 		const disallowedPackages = getRuntimePackages(ENTRY_POINT).filter(
 			(packageName) => !ALLOWED_PACKAGES.includes(packageName),
 		);
@@ -90,6 +90,25 @@ describe('schemas entry point', () => {
 		expect(Object.keys(schemasExports).sort()).to.eql(
 			[
 				'ACTIVE_SUBMISSION_STATUS',
+				'MIGRATION_STATUS',
+				'categoryAliasAssignBodySchema',
+				'categoryDetailsResponseSchema',
+				'categoryListResponseSchema',
+				'dictionaryRegisterBodySchema',
+				'dictionaryRegisterQuerySchema',
+				'dictionaryResponseSchema',
+				'dictionaryTemplatesQuerySchema',
+				'migrationAuditRecordSchema',
+				'migrationIdPathParamsSchema',
+				'migrationRecordsQuerySchema',
+				'migrationRecordsResponseSchema',
+				'migrationSummaryResponseSchema',
+				'migrationsByCategoryQuerySchema',
+				'migrationsByCategoryResponseSchema',
+				'recordExistsResponseSchema',
+				'registerDictionaryResultSchema',
+				'validationPathParamsSchema',
+				'validationQuerySchema',
 				'AUDIT_ACTION',
 				'VIEW_TYPE',
 				'auditDataResponseSchema',

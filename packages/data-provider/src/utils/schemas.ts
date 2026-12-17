@@ -1,9 +1,9 @@
 import type { ParamsDictionary } from 'express-serve-static-core';
 import type { ParsedQs } from 'qs';
-import { z as zod } from 'zod';
 
 import {
-	categoryIdSchema,
+	type CategoryAliasAssignBody,
+	categoryAliasAssignBodySchema,
 	type CategoryOrganizationPathParams,
 	categoryOrganizationPathParamsSchema,
 	type CategoryPathParams,
@@ -11,15 +11,23 @@ import {
 } from '../schemas/category.js';
 import { type AuditQueryParams, auditQuerySchema } from '../schemas/audit.js';
 import {
-	booleanSchema,
-	entityNameSchema,
-	organizationSchema,
-	paginationQuerySchema,
-	positiveIntegerStringSchema,
-	stringNotEmpty,
-	SUPPORTED_FILE_EXTENSIONS,
-} from '../schemas/common.js';
+	type DictionaryRegisterBody,
+	dictionaryRegisterBodySchema,
+	type DictionaryRegisterQueryParams,
+	dictionaryRegisterQuerySchema,
+	type DictionaryTemplatesQueryParams,
+	dictionaryTemplatesQuerySchema,
+} from '../schemas/dictionary.js';
 import {
+	type MigrationIdPathParams,
+	migrationIdPathParamsSchema,
+	type MigrationRecordsQueryParams,
+	migrationRecordsQuerySchema,
+	type MigrationsByCategoryQueryParams,
+	migrationsByCategoryQuerySchema,
+} from '../schemas/migration.js';
+import {
+	type EditDataBody,
 	editDataBodySchema,
 	type EntityDataQueryParams,
 	entityDataQuerySchema,
@@ -44,6 +52,7 @@ import {
 	submissionIdPathParamsSchema,
 	type SubmissionsByCategoryQueryParams,
 	submissionsByCategoryQuerySchema,
+	type SubmitDataBody,
 	submitDataBodySchema,
 	submitFilesBodySchema,
 	type SubmitFilesQueryParams,
@@ -60,42 +69,13 @@ import {
 	type SubmittedDataQueryParams,
 	submittedDataQuerySchema,
 } from '../schemas/submittedData.js';
-import { isValidCategoryAlias } from './formatValidation.js';
+import {
+	type ValidationPathParams,
+	validationPathParamsSchema,
+	type ValidationQueryParams,
+	validationQuerySchema,
+} from '../schemas/validation.js';
 import { RequestValidation } from './requestValidation.js';
-
-const categoryAliasSchema = zod
-	.string()
-	.trim()
-	.refine(
-		(value) => value === '' || isValidCategoryAlias(value),
-		'alias must contain only letters, numbers, hyphens, and underscores',
-	);
-
-const migrationIdSchema = positiveIntegerStringSchema;
-
-// Common Category, Organization, and EntityName Path Params
-export const categoryOrganizationEntityPathParamsSchema = zod.object({
-	categoryId: categoryIdSchema,
-	organizationId: organizationSchema,
-	entityName: entityNameSchema,
-});
-export type CategoryOrganizationEntityPathParams = zod.infer<typeof categoryOrganizationEntityPathParamsSchema>;
-
-// Common Migration Path Params
-export interface migrationIdPathParam extends ParamsDictionary {
-	migrationId: string;
-}
-
-const migrationIdPathParamSchema = zod.object({
-	migrationId: migrationIdSchema,
-});
-
-// Common Pagination Query Params
-
-export interface PaginationQueryParams extends ParsedQs {
-	page?: string;
-	pageSize?: string;
-}
 
 // Audit Request
 
@@ -114,22 +94,8 @@ export const categoryDetailsRequestSchema: RequestValidation<object, ParsedQs, C
 	pathParams: categoryPathParamsSchema,
 };
 
-// Unlike categoryAliasSchema (dictionary registration, where empty string means no alias),
-// assigning one here always requires a real value.
-const categoryAliasAssignmentSchema = zod
-	.string()
-	.trim()
-	.min(1, 'alias is required')
-	.refine((value) => isValidCategoryAlias(value), 'alias must contain only letters, numbers, hyphens, and underscores');
-
-const categoryAliasAssignBodySchema = zod.object({
-	alias: categoryAliasAssignmentSchema,
-});
-
-export type CategoryAliasAssignBodyParams = zod.infer<typeof categoryAliasAssignBodySchema>;
-
 export const categoryAliasAssignRequestSchema: RequestValidation<
-	CategoryAliasAssignBodyParams,
+	CategoryAliasAssignBody,
 	ParsedQs,
 	CategoryPathParams
 > = {
@@ -143,61 +109,50 @@ export const categoryAliasUnassignRequestSchema: RequestValidation<object, Parse
 
 // Dictionary Request
 
-export interface DictionaryRegisterBodyParams {
-	alias?: string;
-	categoryName: string;
-	defaultCentricEntity?: string;
-	dictionaryName: string;
-	dictionaryVersion: string;
-}
-
-export interface DictionaryRegisterQueryParams extends ParsedQs {
-	force?: string;
-}
-
 export const dictionaryRegisterRequestSchema: RequestValidation<
-	DictionaryRegisterBodyParams,
+	DictionaryRegisterBody,
 	DictionaryRegisterQueryParams,
 	ParamsDictionary
 > = {
-	body: zod.object({
-		alias: categoryAliasSchema.optional(),
-		categoryName: stringNotEmpty,
-		defaultCentricEntity: entityNameSchema.or(zod.literal('')).optional(),
-		dictionaryName: stringNotEmpty,
-		dictionaryVersion: stringNotEmpty,
-	}),
-	query: zod.object({
-		force: booleanSchema.default('false'),
-	}),
+	body: dictionaryRegisterBodySchema,
+	query: dictionaryRegisterQuerySchema,
+};
+
+export const dictionaryByCategoryRequestSchema: RequestValidation<object, ParsedQs, CategoryPathParams> = {
+	pathParams: categoryPathParamsSchema,
+};
+
+export const downloadDataFileTemplatesSchema: RequestValidation<
+	object,
+	DictionaryTemplatesQueryParams,
+	CategoryPathParams
+> = {
+	query: dictionaryTemplatesQuerySchema,
+	pathParams: categoryPathParamsSchema,
 };
 
 // Migration Requests
-export const migrationByIdRequestSchema: RequestValidation<object, ParsedQs, migrationIdPathParam> = {
-	pathParams: migrationIdPathParamSchema,
+
+export const migrationByIdRequestSchema: RequestValidation<object, ParsedQs, MigrationIdPathParams> = {
+	pathParams: migrationIdPathParamsSchema,
 };
 
-export const migrationsByCategoryIdRequestSchema: RequestValidation<object, PaginationQueryParams, CategoryPathParams> =
-	{
-		pathParams: categoryPathParamsSchema,
-		query: paginationQuerySchema,
-	};
+export const migrationsByCategoryIdRequestSchema: RequestValidation<
+	object,
+	MigrationsByCategoryQueryParams,
+	CategoryPathParams
+> = {
+	pathParams: categoryPathParamsSchema,
+	query: migrationsByCategoryQuerySchema,
+};
 
-export interface MigrationDataQueryParams extends PaginationQueryParams {
-	entityNames?: string | string[];
-	organizations?: string | string[];
-	isInvalid?: string;
-}
-
-export const migrationDataRequestSchema: RequestValidation<object, MigrationDataQueryParams, migrationIdPathParam> = {
-	pathParams: migrationIdPathParamSchema,
-	query: zod
-		.object({
-			entityNames: zod.union([entityNameSchema, entityNameSchema.array()]).optional(),
-			organizations: zod.union([organizationSchema, organizationSchema.array()]).optional(),
-			isInvalid: booleanSchema.default('false'),
-		})
-		.merge(paginationQuerySchema),
+export const migrationDataRequestSchema: RequestValidation<
+	object,
+	MigrationRecordsQueryParams,
+	MigrationIdPathParams
+> = {
+	pathParams: migrationIdPathParamsSchema,
+	query: migrationRecordsQuerySchema,
 };
 
 // Submission Requests
@@ -301,7 +256,7 @@ export const uploadSubmissionRequestSchema: RequestValidation<
 };
 
 export const uploadSingleEntitySubmissionDataRequestSchema: RequestValidation<
-	zod.infer<typeof submitDataBodySchema>,
+	SubmitDataBody,
 	EntityDataQueryParams,
 	CategoryPathParams
 > = {
@@ -316,7 +271,7 @@ export const dataDeleteBySystemIdRequestSchema: RequestValidation<object, Parsed
 
 // TODO: Need type validation for the edit request schema
 export const editSingleEntityRequestSchema: RequestValidation<
-	zod.infer<typeof editDataBodySchema>,
+	EditDataBody,
 	EntityDataQueryParams,
 	CategoryPathParams
 > = {
@@ -361,34 +316,9 @@ export const dataGetBySystemIdRequestSchema: RequestValidation<
 	pathParams: systemIdPathParamsSchema,
 };
 
-export const downloadDataFileTemplatesSchema = {
-	query: zod.object({
-		fileType: SUPPORTED_FILE_EXTENSIONS.optional(),
-	}),
-	pathParams: zod.object({
-		categoryId: categoryIdSchema,
-	}),
-};
-export const validationPathParamsSchema = zod.object({
-	categoryId: categoryIdSchema,
-	entityName: entityNameSchema,
-});
+// Validation Request
 
-export interface ValidationPathParams extends ParamsDictionary {
-	categoryId: string;
-	entityName: string;
-}
-
-const validationQuerySchema = zod.object({
-	organization: organizationSchema,
-	value: stringNotEmpty,
-});
-export interface ValidationQueryParam extends ParsedQs {
-	organization: string;
-	value: string;
-}
-
-export const validationRequestSchema: RequestValidation<object, ValidationQueryParam, ValidationPathParams> = {
+export const validationRequestSchema: RequestValidation<object, ValidationQueryParams, ValidationPathParams> = {
 	query: validationQuerySchema,
 	pathParams: validationPathParamsSchema,
 };

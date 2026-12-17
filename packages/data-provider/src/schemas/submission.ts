@@ -278,11 +278,13 @@ export type EntityDataQueryParams = zod.input<typeof entityDataQuerySchema>;
  * Body of `POST /submission/category/:categoryId/data`: the records to insert.
  */
 export const submitDataBodySchema = dataRecordSchema.array();
+export type SubmitDataBody = zod.infer<typeof submitDataBodySchema>;
 
 /**
  * Body of `PUT /submission/category/:categoryId/data`: the records to edit, each identified by its `systemId`.
  */
 export const editDataBodySchema = zod.record(zod.unknown()).array();
+export type EditDataBody = zod.infer<typeof editDataBodySchema>;
 
 /**
  * Query parameters of `POST /submission/category/:categoryId/files`.

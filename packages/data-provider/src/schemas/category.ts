@@ -2,6 +2,7 @@ import { z as zod } from 'zod';
 
 import { isValidCategoryAlias, isValidIdNumber } from '../utils/formatValidation.js';
 import { organizationSchema } from './common.js';
+import { dictionarySummarySchema } from './dictionary.js';
 
 // Request fields
 
@@ -34,6 +35,23 @@ export const categoryOrganizationPathParamsSchema = zod.object({
 });
 export type CategoryOrganizationPathParams = zod.input<typeof categoryOrganizationPathParamsSchema>;
 
+/**
+ * Body of `PUT /category/:categoryId/alias`. `alias` holds letters, numbers, hyphens, underscores and periods, and is
+ * not only digits.
+ */
+// Unlike the alias given when registering a dictionary, assigning one always requires a real value
+export const categoryAliasAssignBodySchema = zod.object({
+	alias: zod
+		.string()
+		.trim()
+		.min(1, 'alias is required')
+		.refine(
+			(value) => isValidCategoryAlias(value),
+			'alias must contain only letters, numbers, hyphens, and underscores',
+		),
+});
+export type CategoryAliasAssignBody = zod.infer<typeof categoryAliasAssignBodySchema>;
+
 // Responses
 
 /**
@@ -45,3 +63,27 @@ export const categorySummarySchema = zod.object({
 	alias: zod.string().optional(),
 });
 export type CategorySummary = zod.infer<typeof categorySummarySchema>;
+
+/**
+ * Response of `GET /category`.
+ */
+export const categoryListResponseSchema = zod.array(categorySummarySchema);
+
+/**
+ * Response of `GET /category/:categoryId`:
+ * - `alias` is absent when the category has none, and `dictionary` when it has no active dictionary.
+ * - `organizations` lists the organizations with submitted data in the category.
+ * - Dates are ISO 8601 strings; a date or user that is not recorded is an empty string.
+ */
+export const categoryDetailsResponseSchema = zod.object({
+	alias: zod.string().optional(),
+	createdAt: zod.string(),
+	createdBy: zod.string(),
+	dictionary: dictionarySummarySchema.optional(),
+	id: zod.number(),
+	name: zod.string(),
+	organizations: zod.array(zod.string()),
+	updatedAt: zod.string(),
+	updatedBy: zod.string(),
+});
+export type CategoryDetailsResponse = zod.infer<typeof categoryDetailsResponseSchema>;

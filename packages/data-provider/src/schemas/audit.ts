@@ -2,7 +2,7 @@ import { z as zod } from 'zod';
 
 import { isValidDateFormat } from '../utils/formatValidation.js';
 import {
-	dataRecordSchema,
+	dataDiffSchema,
 	entityNameSchema,
 	paginatedResponseSchema,
 	paginationQuerySchema,
@@ -56,14 +56,6 @@ export const auditQuerySchema = zod
 export type AuditQueryParams = zod.input<typeof auditQuerySchema>;
 
 // Responses
-
-/**
- * The values of a record's changed fields before and after the change.
- */
-export const dataDiffSchema = zod.object({
-	old: dataRecordSchema,
-	new: dataRecordSchema,
-});
 
 /**
  * One change to a submitted data record:

@@ -37,24 +37,39 @@ Node and TypeScript refuse any other path into the package, such as `@overture-s
 
 ### Responses match published schemas
 
-**What changed.** Each JSON response of the `/submission`, `/data` and `/audit` routes now has a schema in `@overture-stack/lyric/schemas`, and these responses changed to match:
+**What changed.** Each JSON response of Lyric's routes now has a schema in `@overture-stack/lyric/schemas`, and these responses changed to match:
 
 - `DELETE /submission/category/:categoryId/data/:systemId` returns `submissionId` as a number rather than a string, as every other submission route does.
 - `GET /submission/:submissionId/data` leaves out a record's `errors`, `lineNumber` and `parentRecordId` when they have no value, rather than sending `null`.
 - `GET /audit/category/:categoryId/organization/:organization` leaves out an event's `dataDiff` and `errors` when they have no value, rather than sending `null`.
+- `GET /migration/:migrationId` and `GET /migration/category/:categoryId` leave out a migration's `fromDictionary`, `toDictionary`, `createdAt`, `createdBy`, `updatedAt` and `updatedBy` when they have no value, rather than sending `null`.
+- `GET /migration/:migrationId/records` leaves out a record's `dataDiff`, `errors`, `createdAt` and `createdBy` when they have no value, rather than sending `null`.
+- `GET /dictionary/category/:categoryId` sends only the fields lectern defines for a dictionary. The schema service's `_id`, `createdAt` and `updatedAt` are no longer sent.
 
 The TypeScript types of these responses are inferred from the schemas, and keep their names. Some are narrower than before:
 
 - `status` of `PUT /submission/category/:categoryId/data` and of `CommitSubmissionResult` is an `ActiveSubmissionStatus` rather than any string, and `description` of the `PUT` response is always present.
 - `status` of `DeleteSubmissionResult` is a `SubmissionStatus` rather than any string.
-- `dataDiff` and `errors` of `AuditDataResponse` are optional rather than nullable.
+- `dataDiff` and `errors` of `AuditDataResponse` and `MigrationAuditRecord` are optional rather than nullable, and the dates of `MigrationAuditRecord` are strings rather than `Date`s.
 - `SubmitDataResult`, `SubmitFileResult` and `DataRecordNested` are type aliases rather than interfaces, so they can't be extended by declaration merging.
 
-**Who is affected.** Clients reading `submissionId` from a delete by system ID, or comparing a submission record's `errors`, `lineNumber` or `parentRecordId`, or an audit event's `dataDiff` or `errors`, to `null`. TypeScript code relying on the wider types.
+**Who is affected.** Clients reading `submissionId` from a delete by system ID; comparing any of the fields listed above to `null`; or reading `_id`, `createdAt` or `updatedAt` from a dictionary. TypeScript code relying on the wider types.
 
 **How to tell.** A strict comparison such as `submissionId === '12'`, `record.errors === null` or `event.dataDiff === null` no longer matches.
 
-**What to do.** Read `submissionId` as a number, and treat an absent `errors`, `lineNumber`, `parentRecordId` or `dataDiff` as no value.
+**What to do.** Read `submissionId` as a number, and treat an absent field as no value. To read a dictionary's storage fields, request it from the schema service.
+
+<a id="dictionary-category-validation"></a>
+
+### `GET /dictionary/category/:categoryId` validates the category ID
+
+**What changed.** The category ID or alias in the path is validated as on every other route that takes one. A value that is neither a whole number nor a valid alias is answered with `400` rather than `404`.
+
+**Who is affected.** Clients treating a `404` from this route as "no such category" for any value.
+
+**How to tell.** A request such as `GET /dictionary/category/a%20b` returns `400`.
+
+**What to do.** Treat `400` as an invalid category ID, and `404` as a valid one that matches no category.
 
 <a id="worker-pool-max-workers"></a>
 

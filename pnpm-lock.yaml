@@ -160,6 +160,9 @@ importers:
       '@overture-stack/lectern-client':
         specifier: 2.1.0
         version: 2.1.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@overture-stack/lectern-dictionary':
+        specifier: 2.1.0
+        version: 2.1.0
       '@overture-stack/lyric-data-model':
         specifier: workspace:^
         version: link:../data-model

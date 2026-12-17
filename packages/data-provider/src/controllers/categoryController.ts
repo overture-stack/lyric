@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 
 import { BaseDependencies } from '../config/config.js';
+import type { CategoryDetailsResponse, CategorySummary } from '../schemas/category.js';
 import type { AuthConfig } from '../middleware/auth.js';
 import categorySvc from '../services/categoryService.js';
 import { isUserAdmin } from '../utils/authUtils.js';
@@ -26,7 +27,7 @@ const controller = ({
 	const { logger } = dependencies;
 	const LOG_MODULE = 'CATEGORY_CONTROLLER';
 	return {
-		getDetails: validateRequest(categoryDetailsRequestSchema, async (req, res, next) => {
+		getDetails: validateRequest(categoryDetailsRequestSchema, async (req, res: Response<CategoryDetailsResponse>, next) => {
 			try {
 				const categoryIdOrAlias = req.params.categoryId;
 
@@ -42,7 +43,7 @@ const controller = ({
 				next(error);
 			}
 		}),
-		listAll: async (req: Request, res: Response, next: NextFunction) => {
+		listAll: async (req: Request, res: Response<CategorySummary[]>, next: NextFunction) => {
 			try {
 				logger.info(LOG_MODULE, `List All Categories request`);
 
@@ -53,7 +54,7 @@ const controller = ({
 			}
 		},
 		/** Requires an administrator while `authConfig` enables auth. */
-		assignAlias: validateRequest(categoryAliasAssignRequestSchema, async (req, res, next) => {
+		assignAlias: validateRequest(categoryAliasAssignRequestSchema, async (req, res: Response<CategorySummary>, next) => {
 			try {
 				// Access is decided before the category is looked up, so a refused request gets the same answer whether
 				// or not the category exists.
@@ -73,7 +74,7 @@ const controller = ({
 			}
 		}),
 		/** Requires an administrator while `authConfig` enables auth. */
-		unassignAlias: validateRequest(categoryAliasUnassignRequestSchema, async (req, res, next) => {
+		unassignAlias: validateRequest(categoryAliasUnassignRequestSchema, async (req, res: Response<CategorySummary>, next) => {
 			try {
 				if (authConfig.enabled && !isUserAdmin(req.user)) {
 					throw new Forbidden('Changing a category alias requires an administrator');
