@@ -1,10 +1,9 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useState } from 'react';
 
 import { Button } from '../../button.js';
 import { SubmissionTable } from '../SubmissionTable.js';
+import { useSubmissionFiles } from '../useSubmissionFiles.js';
 import { testDictionary, validatedResponse } from '../utils/mock.js';
-import { FILE_ACTION, FileActionType } from '../utils/types.js';
 
 const meta: Meta<typeof SubmissionTable> = {
 	title: 'Components/SubmissionTable',
@@ -17,22 +16,7 @@ type Story = StoryObj<typeof SubmissionTable>;
 
 export const NewSubmissionControlled: Story = {
 	render: () => {
-		const [files, setFiles] = useState<FileActionType[]>([]);
-
-		const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-			if (event.target.files && event.target.files.length > 0) {
-				setFiles((prev) => [
-					...prev,
-					...Array.from(event.target.files ?? []).map((file) => ({
-						id: file.name,
-						fileName: file.name,
-						action: FILE_ACTION.UPLOAD,
-						selectedEntity: '',
-						file,
-					})),
-				]);
-			}
-		};
+		const { files, addFiles, onFileActionsChange } = useSubmissionFiles();
 
 		const deleteHandler = (id: number | string) => {
 			// Only called for remote files. Local file removal is handled by onFileActionsChange.
@@ -44,25 +28,22 @@ export const NewSubmissionControlled: Story = {
 		const downloadErrorFileHandler = (id: number | string) => {
 			console.log('DOWNLOAD-ERROR---', id);
 		};
-		const onValidateHandler = () => {
-			console.log('upload---', files);
-		};
 
 		return (
 			<div className="flex flex-col gap-4">
 				<SubmissionTable
 					dictionary={testDictionary}
 					fileActions={files}
-					onFileActionsChange={setFiles}
+					onFileActionsChange={onFileActionsChange}
 					handlers={{
 						deleteHandler,
 						downloadFileHandler,
 						downloadErrorFileHandler,
 					}}
 				/>
-				<input type="file" onChange={handleFileChange} accept="image/*,.pdf,.txt,.csv,.tsv" />
+				<input type="file" onChange={(e) => addFiles(e.target.files)} accept="image/*,.pdf,.txt,.csv,.tsv" />
 				<div className="w-30">
-					<Button onClick={onValidateHandler}>Validate</Button>
+					<Button onClick={() => console.log('validate---', files)}>Validate</Button>
 				</div>
 			</div>
 		);
@@ -71,37 +52,17 @@ export const NewSubmissionControlled: Story = {
 
 export const WithExistingSubmissionControlled: Story = {
 	render: () => {
-		const [files, setFiles] = useState<FileActionType[]>([]);
-
-		const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-			if (event.target.files && event.target.files.length > 0) {
-				setFiles((prev) => [
-					...prev,
-					...Array.from(event.target.files ?? []).map((file) => ({
-						id: file.name,
-						fileName: file.name,
-						action: FILE_ACTION.UPLOAD,
-						selectedEntity: '',
-						file,
-					})),
-				]);
-			}
-		};
+		const { files, addFiles, onFileActionsChange } = useSubmissionFiles();
 
 		const deleteHandler = (id: number | string) => {
 			// Only called for remote files. Local file removal is handled by onFileActionsChange.
 			console.log('DELETE---', id);
 		};
 		const downloadFileHandler = (id: number | string) => {
-			// TODO: endpoint to download by filename
 			console.log('DOWNLOAD---', id);
 		};
 		const downloadErrorFileHandler = (id: number | string) => {
-			// TODO: endpoint to download error for specific by file
 			console.log('DOWNLOAD-ERROR---', id);
-		};
-		const onValidateHandler = () => {
-			console.log('upload---', files);
 		};
 
 		return (
@@ -110,16 +71,16 @@ export const WithExistingSubmissionControlled: Story = {
 					dictionary={testDictionary}
 					submissionResponse={validatedResponse}
 					fileActions={files}
-					onFileActionsChange={setFiles}
+					onFileActionsChange={onFileActionsChange}
 					handlers={{
 						deleteHandler,
 						downloadFileHandler,
 						downloadErrorFileHandler,
 					}}
 				/>
-				<input type="file" onChange={handleFileChange} accept="image/*,.pdf,.txt,.csv,.tsv" />
+				<input type="file" onChange={(e) => addFiles(e.target.files)} accept="image/*,.pdf,.txt,.csv,.tsv" />
 				<div className="w-30">
-					<Button onClick={onValidateHandler}>Validate</Button>
+					<Button onClick={() => console.log('validate---', files)}>Validate</Button>
 				</div>
 			</div>
 		);

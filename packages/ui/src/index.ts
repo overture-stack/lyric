@@ -53,3 +53,4 @@ export { Textarea } from './components/ui/input/textarea';
 export * from './components/ui/pill/pill';
 export { DataTable } from './components/ui/table/DataTable';
 export { SubmissionTable } from './components/ui/table/SubmissionTable';
+export { useSubmissionFiles, type UseSubmissionFilesReturn } from './components/ui/table/useSubmissionFiles';
