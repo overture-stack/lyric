@@ -11,10 +11,16 @@ import createSubmissionFilesRepository from '../../repository/submissionFilesRep
 import createSubmissionRecordsRepository, {
 	type SubmissionRecordWithEntityName,
 } from '../../repository/submissionRecordsRepository.js';
+import createSubmittedDataRepository from '../../repository/submittedRepository.js';
 import { getSchemaByName } from '../../utils/dictionaryUtils.js';
 import { BadRequest, InternalServerError, NotFound, StatusConflict } from '../../utils/errors.js';
 import type { PaginatedResult } from '../../utils/result.js';
 import type { FilenameEntityPair } from '../../utils/schemas.js';
+import {
+	buildSubmissionFileData,
+	isSubmissionUpdateData,
+	type SubmissionFileData,
+} from '../../utils/submissionFileDownload.js';
 import {
 	buildDataSummary,
 	createSubmissionSummaryResponse,
@@ -42,6 +48,7 @@ import {
 	PaginatedResponse,
 	type PaginationOptions,
 	SUBMISSION_STATUS,
+	type SubmissionListOptions,
 	type SubmitDataResult,
 	type SubmitFileResult,
 } from '../../utils/types.js';
@@ -59,6 +66,7 @@ const submissionService = (dependencies: BaseDependencies) => {
 	const submissionRecordsRepository = createSubmissionRecordsRepository(dependencies);
 	const dictionaryRepository = createDictionaryRepository(dependencies);
 	const submissionFilesRepository = createSubmissionFilesRepository(dependencies);
+	const submittedDataRepository = createSubmittedDataRepository(dependencies);
 
 	/**
 	 * Runs Schema validation asynchronously in a worker thread and moves the Active Submission to Submitted Data.
@@ -276,25 +284,19 @@ const submissionService = (dependencies: BaseDependencies) => {
 	 * @param {Object} paginationOptions - Pagination properties
 	 * @param {number} paginationOptions.page - Page number
 	 * @param {number} paginationOptions.pageSize - Items per page
-	 * @param {Object} filterOptions
-	 * @param {boolean} filterOptions.onlyActive - Filter by Active status
-	 * @param {string} filterOptions.username - User Name
-	 * @returns an array of Submission
+	 * @param {SubmissionListOptions} listOptions - Filters and sort order
+	 * @returns One page of Submissions, and the number of Submissions matching the filters
 	 */
 
 	const getSubmissionsByCategory = async (
 		categoryId: number,
 		paginationOptions: PaginationOptions,
-		filterOptions: {
-			onlyActive: boolean;
-			username?: string;
-			organization?: string;
-		},
+		listOptions: SubmissionListOptions,
 	): Promise<PaginatedResult<SubmissionSummaryResponse>> => {
 		const recordsPaginated = await submissionRepository.getSubmissionsByCategory(
 			categoryId,
 			paginationOptions,
-			filterOptions,
+			listOptions,
 		);
 		if (!recordsPaginated || recordsPaginated.length === 0) {
 			return {
@@ -305,7 +307,7 @@ const submissionService = (dependencies: BaseDependencies) => {
 			};
 		}
 
-		const totalSubmissions = await submissionRepository.getTotalSubmissionsByCategory(categoryId, filterOptions);
+		const totalSubmissions = await submissionRepository.getTotalSubmissionsByCategory(categoryId, listOptions.filters);
 		const submissionRecordsSummaries = await submissionRecordsRepository.getRecordsSummaryBySubmissionIds(
 			recordsPaginated.map((submission) => submission.id),
 		);
@@ -514,6 +516,67 @@ const submissionService = (dependencies: BaseDependencies) => {
 		return {
 			recordsWithErrors,
 			errorsByFieldAndReason: groupFieldErrorsByFieldAndReason(fieldErrors),
+		};
+	};
+
+	/**
+	 * Gets the data of a Submission File to download.
+	 *
+	 * - The headers are the field names of the file's schema. When the file has UPDATE or DELETE records, a `systemId`
+	 *   column is added at the end, empty for INSERT records.
+	 * - Each row is one of the file's records, ordered by the line it was submitted on.
+	 * - UPDATE rows are the record's current Submitted Data with the update applied, so fields the update removes
+	 *   are empty, or only the update's new values when that Submitted Data is not found.
+	 *
+	 * @throws {BadRequest} If the submission does not exist, or the file is not found in the submission.
+	 * @throws {InternalServerError} If the dictionary or schema associated with the file cannot be found.
+	 * @throws {ServiceUnavailable} When a database query fails.
+	 */
+	const getSubmissionFileData = async (submissionId: number, fileId: number): Promise<SubmissionFileData> => {
+		const submission = await submissionRepository.getSubmissionById(submissionId);
+		if (!submission) {
+			throw new BadRequest(`Submission '${submissionId}' not found`);
+		}
+
+		const file = await submissionFilesRepository.getById(fileId);
+		if (!file || file.submissionId !== submissionId) {
+			throw new BadRequest(`File with ID '${fileId}' not found in Submission '${submissionId}'`);
+		}
+
+		const dictionary = await dictionaryRepository.getDictionary(
+			submission.dictionary.name,
+			submission.dictionary.version,
+		);
+		if (!dictionary) {
+			throw new InternalServerError(
+				`Dictionary '${submission.dictionary.name}' version '${submission.dictionary.version}' not found`,
+			);
+		}
+
+		const schema = getSchemaByName(file.entityName, {
+			name: dictionary.name,
+			version: dictionary.version,
+			schemas: dictionary.dictionary,
+		});
+		if (!schema) {
+			throw new InternalServerError(
+				`Schema '${file.entityName}' not found in Dictionary '${dictionary.name}' version '${dictionary.version}'`,
+			);
+		}
+
+		const { records } = await submissionRecordsRepository.getBySubmissionId(submissionId, undefined, { fileId });
+
+		const updatedSystemIds = records.flatMap((record) =>
+			record.actionType === 'UPDATE' && isSubmissionUpdateData(record.data) ? [record.data.systemId] : [],
+		);
+		const submittedData = await submittedDataRepository.getSubmittedDataBySystemIds(updatedSystemIds);
+		const submittedDataBySystemId = new Map(submittedData.map((data) => [data.systemId, data.data]));
+
+		return {
+			submissionId,
+			fileId,
+			entityName: file.entityName,
+			...buildSubmissionFileData({ schema, records, submittedDataBySystemId }),
 		};
 	};
 
@@ -822,6 +885,7 @@ const submissionService = (dependencies: BaseDependencies) => {
 		getSubmissionErrorsByFileId,
 		getSubmissionErrorReportsBySubmissionId,
 		getSubmissionErrorsSummaryByFileId,
+		getSubmissionFileData,
 		getActiveSubmissionByOrganization,
 		getOrCreateActiveSubmission,
 		submit,
